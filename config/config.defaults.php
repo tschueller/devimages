@@ -62,6 +62,9 @@ return [
     'diagnostics' => [
         'token' => '', // empty = /_diag disabled
     ],
+    'log' => [
+        'use_php_error_log' => false, // true: internal errors go to PHP's error log instead of storage/logs/devimg.log
+    ],
     'paths' => [      // relative to the project root (or absolute)
         'library' => 'library',
         'storage' => 'storage',

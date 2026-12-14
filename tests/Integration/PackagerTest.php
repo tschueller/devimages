@@ -95,6 +95,30 @@ final class PackagerTest extends TestCase
         $this->assertEqualsCanonicalizing(['public/index.php', 'storage/'], $names);
     }
 
+    /** A .user.ini holds settings of one host; packaged, it would overwrite those of another on update. */
+    public function testHostSettingsAreNotPackaged(): void
+    {
+        $dir = TestEnv::tempDir('zipini');
+        mkdir($dir . '/project/public/assets', 0775, true);
+        file_put_contents($dir . '/project/public/index.php', 'front controller');
+        file_put_contents($dir . '/project/public/.user.ini', 'error_log = /somewhere');
+        file_put_contents($dir . '/project/public/assets/.user.ini', 'error_log = /somewhere');
+
+        ob_start();
+        Packager::run($dir . '/project', $dir . '/p.zip');
+        ob_end_clean();
+
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($dir . '/p.zip'));
+        $names = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $names[] = $zip->getNameIndex($i);
+        }
+        $zip->close();
+        TestEnv::removeDir($dir);
+        $this->assertEqualsCanonicalizing(['public/index.php', 'storage/'], $names);
+    }
+
     /** A local copy of the configuration may hold the diagnostics token: only the shipped files are packaged. */
     public function testOnlyShippedConfigurationFilesArePackaged(): void
     {

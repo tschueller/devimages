@@ -4,6 +4,8 @@
 /library/own/
 # The operator's own pages, such as legal notice and privacy policy
 /public/own/
+# PHP settings of the operator's host, such as the error log path
+.user.ini
 /storage/*
 !/storage/.gitkeep
 !/storage/.htaccess

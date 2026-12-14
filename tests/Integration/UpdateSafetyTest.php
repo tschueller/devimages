@@ -19,6 +19,7 @@ final class UpdateSafetyTest extends TestCase
         'library/own/harbour.json',
         'library/own/categories.json',
         'public/own/privacy.html',
+        'public/.user.ini',
         'storage/cache/aa/entry.png',
         'storage/state/ratelimit-salt',
     ];

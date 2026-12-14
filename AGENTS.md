@@ -23,7 +23,7 @@ Binding for everyone working on the project, including AI assistants. General co
 
 A normal update (unpacking the ZIP over the installation or `git pull`) must neither overwrite nor delete operator data, and must not require backing it up and restoring it.
 
-- Operator data lives only in `config/config.php`, `library/own/` (photos, metadata, `categories.json`) and `public/own/` (the operator's own pages). It is never versioned and never packaged.
+- Operator data lives only in `config/config.php`, `library/own/` (photos, metadata, `categories.json`), `public/own/` (the operator's own pages) and `.user.ini` (PHP settings of the host). It is never versioned and never packaged.
 - Do not introduce a versioned file that operators are meant to edit.
 - `library:add` and new categories do not modify any `categories.json`.
 - `UpdateSafetyTest` guards these rules.

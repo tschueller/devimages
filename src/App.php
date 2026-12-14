@@ -48,7 +48,7 @@ final class App
     {
         $c = $config;
         $this->storage = new Storage($c->path('storage'));
-        $this->logger = new Logger($this->storage->root() . '/logs/devimg.log');
+        $this->logger = new Logger($c->get('log.use_php_error_log') ? null : $this->storage->root() . '/logs/devimg.log');
         $this->library = new PhotoLibrary($c->path('library'), $this->storage, (int) $c->get('limits.max_source_pixels'));
         // Cache and pruner always exist for the CLI (cache:stats, cache:clear); requests use them only if enabled.
         $this->cache = new FileCache($this->storage, (int) $c->get('cache.max_size_mb') * 1048576, (int) $c->get('cache.max_files'), (int) $c->get('cache.ttl_days') * 86400, $this->logger);

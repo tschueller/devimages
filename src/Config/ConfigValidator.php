@@ -53,6 +53,7 @@ final class ConfigValidator
         'site.disclaimer_notice'  => ['text'],
         'site.disclaimer_url'     => ['link'],
         'diagnostics.token'       => ['token'],
+        'log.use_php_error_log'   => ['bool'],
         'paths.library' => ['path'],
         'paths.storage' => ['path'],
         'paths.font'    => ['path'],

@@ -8,6 +8,11 @@ All notable changes to DevImages are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Setting `log.use_php_error_log`: internal errors go to PHP's error log instead of `storage/logs/devimg.log`, so they can be collected with other logs.
+- A `.user.ini` with the PHP settings of your host is treated as your data: it is neither versioned nor packaged.
+
 ### Security
 
 - `bin/devimg package` leaves out `library/own/` and `public/own/` in any letter case. Under Windows, a folder written differently, such as `Own`, ended up in the ZIP.

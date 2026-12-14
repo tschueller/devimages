@@ -75,6 +75,10 @@ return [
         // 'allow_cross_origin' => true, // CORS headers: scripts on other sites may read images and /api
     ],
 
+    'log' => [
+        // 'use_php_error_log' => true, // example: errors go to PHP's error log, not to storage/logs/devimg.log
+    ],
+
     'paths' => [ // relative to the project folder or absolute; keep your own folders outside the web root
         // 'library' => 'library',
         // 'storage' => 'storage',

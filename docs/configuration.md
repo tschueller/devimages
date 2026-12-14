@@ -40,6 +40,7 @@ Rules:
 | Fixed address in `/llms.txt` | `site.base_url` |
 | Switch on diagnostics briefly | `diagnostics.token` |
 | Behind a proxy or CDN | `protection.trusted_proxies` |
+| Collect errors with the other PHP logs | `log.use_php_error_log` |
 
 Everything else can usually stay as it is.
 
@@ -138,6 +139,21 @@ Dependencies: if both the per-client and the global rate limit are off, SVG is u
 |---|---|---|---|
 | `http.allow_cross_origin` | `true` | `true`, `false` | sends CORS headers: scripts on other sites may read images and `/api/…` (`fetch`, canvas), and cross-origin isolated pages may embed the images. A normal `<img>` on another site works with `false` too |
 | `diagnostics.token` | empty | empty or 16–200 characters | enables [`/_diag`](installation.md#verify); set only temporarily |
+
+### Error log
+
+| Setting | Default | Values | Meaning and effect |
+|---|---|---|---|
+| `log.use_php_error_log` | `false` | `true`, `false` | `false`: internal errors go to `storage/logs/devimg.log`. `true`: they go to PHP's error log, each line starting with `DevImages:`; destination and rotation then follow the PHP settings |
+
+Fatal errors and deprecation notices always go to PHP's error log. To choose its file on a server with PHP-FPM or CGI, put a `.user.ini` into the web root (`public/`); updates keep it:
+
+```ini
+log_errors = on
+error_log = "/absolute/path/outside/the/web/root/devimages-errors.log"
+```
+
+The folder must exist, be writable and be allowed by `open_basedir` if your host sets that. The command line does not read `.user.ini`: with `true`, errors of `bin/devimg` (for example a cron job) go to the error log of the command line PHP.
 
 ### Paths
 

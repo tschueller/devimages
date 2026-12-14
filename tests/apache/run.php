@@ -62,7 +62,8 @@ function clonedInstallation(string $root, string $target): string
     };
     array_map($copy, $entries);
     $added = ['.git/config', '.git/HEAD', '.git/refs/heads/main', 'library/own/private.json', 'library/own/categories.json',
-        'storage/logs/devimg.log', 'storage/state/library-index.php', 'dist/package.txt', 'vendor/autoload.php', 'config/config.php'];
+        'storage/logs/devimg.log', 'storage/state/library-index.php', 'dist/package.txt', 'vendor/autoload.php', 'config/config.php',
+        '.user.ini', 'public/.user.ini'];
     foreach ($added as $path) {
         @mkdir(dirname("$target/$path"), 0775, true);
         file_put_contents("$target/$path", str_ends_with($path, '.php') ? '<?php return []; // ' . SECRET : SECRET);
@@ -227,6 +228,7 @@ echo "Apache mode: $mode, port $port, " . ($version[0] ?? 'unknown version') . "
 
 // Internal files: never readable, whatever the document root is.
 $internal = ['/.git/config', '/.GIT/config', '/.git/HEAD', '/.git/refs/heads/main', '/.github/workflows/tests.yml', '/.gitignore', '/.htaccess',
+    '/.user.ini', '/public/.user.ini',
     '/AGENTS.md', '/CLAUDE.md', '/README.md', '/CHANGELOG.md', '/TODO.md', '/composer.json', '/composer.lock', '/phpunit.xml', '/LICENSE',
     '/config/config.php', '/config/config.defaults.php', '/library/own/private.json', '/library/own/categories.json',
     '/library/images/earthrise.json', '/src/App.php', '/storage/logs/devimg.log', '/storage/state/library-index.php',

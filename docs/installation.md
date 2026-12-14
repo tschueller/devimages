@@ -79,6 +79,7 @@ An update does not overwrite your data:
 | `config/config.php` | stays unchanged |
 | `library/own/` (photos, metadata, `categories.json`) | stays unchanged |
 | `public/own/` ([your own pages](configuration.md#pages-and-links)) | stays unchanged |
+| `public/.user.ini` (PHP settings of your host, see [error log](configuration.md#error-log)) | stays unchanged |
 | `storage/` | stays |
 
 Everything else belongs to the application and is replaced. Do not change anything there. Read the notes in the [change log](../CHANGELOG.md) first, for example about new PHP requirements.
@@ -90,11 +91,11 @@ Then [verify](#verify) as above.
 
 ## Maintenance
 
-Normal operation needs no maintenance; the cache cleans itself. Back up `config/config.php`, `library/own/` and `public/own/`.
+Normal operation needs no maintenance; the cache cleans itself. Back up `config/config.php`, `library/own/`, `public/own/` and, if you have one, `public/.user.ini`.
 
 - **Empty the cache:** `php bin/devimg cache:clear`, or delete the content of `storage/cache/`. That is possible at any time.
 - **Do not delete while the service is running:** `storage/locks/`, `storage/ratelimit/` and `storage/state/`. Otherwise all rate limits start over, and for a moment more images can be generated at once than intended. Always keep the file `storage/.htaccess`.
-- **Log:** `storage/logs/devimg.log` is only created with the first error.
+- **Log:** `storage/logs/devimg.log` is only created with the first error. To collect errors with your other PHP logs instead, see [error log](configuration.md#error-log).
 - **Optional:** `php bin/devimg cache:prune` as a daily cron job takes the cleanup out of the requests.
 
 ## Troubleshooting
