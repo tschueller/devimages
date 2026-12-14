@@ -8,6 +8,8 @@ All notable changes to DevImages are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-14
+
 ### Added
 
 - Setting `log.use_php_error_log`: internal errors go to PHP's error log instead of `storage/logs/devimg.log`, so they can be collected with other logs.
