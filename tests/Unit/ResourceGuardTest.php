@@ -105,6 +105,15 @@ final class ResourceGuardTest extends TestCase
         $this->assertNotNull($limiter->take('10.0.0.1', true, true));
     }
 
+    /** The stored time is rounded and can lie just after the next request; that must not cost a part of a token. */
+    public function testBucketTimestampInTheFutureDoesNotCostTokens(): void
+    {
+        $limiter = new RateLimiter($this->storage, null, ['burst' => 2, 'perMinute' => 2], null);
+        // one second ahead instead of less than a millisecond, so that the result does not depend on the machine
+        file_put_contents($this->storage->dir('ratelimit') . '/global', sprintf('1.000|%.3f', microtime(true) + 1));
+        $this->assertNull($limiter->take('10.0.0.1', false, true));
+    }
+
     public function testCheckingTakesNothingAndWritesNoBucket(): void
     {
         $limiter = $this->limiter(1, 1);

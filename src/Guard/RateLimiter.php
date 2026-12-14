@@ -114,7 +114,10 @@ final class RateLimiter
                 $rate = $budget['perMinute'] * $factor;
                 $tokens = (float) $burst;
                 if (preg_match('/^([\d.]+)\|([\d.]+)$/', (string) stream_get_contents($fh), $m) === 1) {
-                    $tokens = min((float) $burst, (float) $m[1] + ($now - (float) $m[2]) * $rate / 60);
+                    // The stored time is rounded and may lie slightly after $now (also after a clock correction);
+                    // a negative elapsed time would take away a part of a token and reject the last one.
+                    $elapsed = max(0.0, $now - (float) $m[2]);
+                    $tokens = min((float) $burst, (float) $m[1] + $elapsed * $rate / 60);
                 }
                 if ($tokens < 1) {
                     return ['global' => $isGlobal, 'wait' => (int) max(1, ceil((1 - $tokens) * 60 / $rate))];

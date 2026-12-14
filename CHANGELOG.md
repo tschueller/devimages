@@ -11,6 +11,7 @@ All notable changes to DevImages are listed here. The format follows [Keep a Cha
 ### Fixed
 
 - Operator pages: headings in the intro block no longer stick to the text above them.
+- Rate limit: a request that follows another within a millisecond is no longer rejected although a token is left.
 
 ## [1.0.0-rc.3] – 2026-12-13
 
