@@ -1,0 +1,17 @@
+/vendor/
+/config/config.php
+# The operator's own photos (library:add)
+/library/own/
+# The operator's own pages, such as legal notice and privacy policy
+/public/own/
+/storage/*
+!/storage/.gitkeep
+!/storage/.htaccess
+/dist/
+/tests/browser/node_modules/
+/tests/browser/output/
+/tests/.tmp/
+.phpunit.result.cache
+*.log
+.idea/
+.vscode/

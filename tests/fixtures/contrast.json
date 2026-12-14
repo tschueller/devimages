@@ -1,0 +1,18 @@
+{
+  "_comment": "Shared by PHP unit tests and the browser tests: background (hex) => expected auto text colour (hex)",
+  "cases": [
+    ["ffffff", "000000"],
+    ["000000", "ffffff"],
+    ["d1d5db", "000000"],
+    ["3b82f6", "000000"],
+    ["1e293b", "ffffff"],
+    ["ef4444", "000000"],
+    ["16a34a", "000000"],
+    ["7c3aed", "ffffff"],
+    ["777777", "000000"],
+    ["767676", "000000"],
+    ["595959", "ffffff"],
+    ["ffff00", "000000"],
+    ["0000ff", "ffffff"]
+  ]
+}

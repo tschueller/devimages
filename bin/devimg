@@ -1,0 +1,8 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Operator CLI: php bin/devimg <command>
+require dirname(__DIR__) . '/src/autoload.php';
+
+exit(Tschueller\DevImages\Cli\Cli::main(dirname(__DIR__), array_slice($argv, 1)));

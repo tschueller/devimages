@@ -1,0 +1,26 @@
+{
+    "nature": {
+        "title": "Nature",
+        "description": "Forests, meadows and mountain landscapes."
+    },
+    "animals": {
+        "title": "Animals",
+        "description": "Birds and farm animals."
+    },
+    "architecture": {
+        "title": "Architecture",
+        "description": "Buildings, castles and bridges."
+    },
+    "food": {
+        "title": "Food",
+        "description": "Meals, bread and breakfast."
+    },
+    "space": {
+        "title": "Space",
+        "description": "Earth and Moon seen from space (NASA)."
+    },
+    "art": {
+        "title": "Art",
+        "description": "Public-domain paintings."
+    }
+}

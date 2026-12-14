@@ -1,0 +1,50 @@
+{
+    "name": "tschueller/devimages",
+    "description": "Self-hosted image service for developers: dynamic placeholder images and free sample photos via URL.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3",
+        "ext-gd": "*",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": { "Tschueller\\DevImages\\": "src/" }
+    },
+    "config": { "sort-packages": true },
+    "scripts": {
+        "demo": [
+            "Composer\\Config::disableProcessTimeout",
+            "php -S 127.0.0.1:8080 -t public dev/router.php"
+        ],
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite unit",
+        "test:integration": "phpunit --testsuite integration",
+        "test:browser": [
+            "Composer\\Config::disableProcessTimeout",
+            "node tests/browser/run.mjs"
+        ],
+        "test:load": [
+            "Composer\\Config::disableProcessTimeout",
+            "node tests/browser/load.mjs"
+        ],
+        "test:apache": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/apache/run.php public",
+            "@php tests/apache/run.php root",
+            "@php tests/apache/run.php fallback"
+        ]
+    },
+    "scripts-descriptions": {
+        "demo": "Start the web UI and image service locally on http://127.0.0.1:8080/ (stop with Ctrl+C)",
+        "test":"PHP unit and integration tests (no further requirements)",
+        "test:unit": "PHP unit tests only (fast, no processes or servers)",
+        "test:integration": "PHP integration tests (start PHP processes and a local server)",
+        "test:browser": "Browser checks of the web UI; needs Node.js and 'npm install' in tests/browser (see docs/development.md)",
+        "test:load": "Load test: 200 different images on one page in a real browser; DEVIMG_HTTPD for Apache with HTTP/2, BASE for a running instance",
+        "test:apache": "Optional checks against a real Apache; needs DEVIMG_HTTPD (see docs/development.md)"
+    }
+}

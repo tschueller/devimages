@@ -1,0 +1,25 @@
+# DevImages – fallback for hosts where the subdomain's document root is the PROJECT root.
+# Preferred setup: point the document root to the "public" folder (then this file is never used).
+Options -Indexes
+
+# The next two blocks need no mod_rewrite, so they also protect hosts without it. Internal folders carry their own
+# "Require all denied"; these rules cover what has none: git data, developer tools and single files of the project.
+<If "%{REQUEST_URI} =~ m#/(\.git|vendor/|node_modules/|dist/)#i">
+    Require all denied
+</If>
+<FilesMatch "(?i)(^\.|\.md$|^(composer\.(json|lock)|phpunit\.xml|LICENSE)$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Internal directories and files are never reachable from the web (/docs/ is the documentation page, served by public/index.php).
+    RewriteRule ^(config|library|src|storage|tests|bin|dev|resources|vendor|dist|node_modules)(/|$) - [F,L]
+    RewriteRule ^(composer\.(json|lock)|phpunit\.xml|LICENSE|README\.md|THIRD_PARTY_NOTICES\.md)$ - [F,L]
+    RewriteRule (^|/)\. - [F,L]
+
+    # Everything else is served from public/.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

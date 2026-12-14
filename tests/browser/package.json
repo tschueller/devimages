@@ -1,0 +1,11 @@
+{
+  "name": "devimages-browser-tests",
+  "private": true,
+  "description": "Dev-only browser checks (not part of the release package).",
+  "type": "module",
+  "scripts": { "test": "node run.mjs" },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright-core": "^1.50.0"
+  }
+}
