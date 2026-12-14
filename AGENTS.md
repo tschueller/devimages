@@ -8,6 +8,7 @@ Binding for everyone working on the project, including AI assistants. General co
 - The application version (`ApiController::VERSION`), the section in `CHANGELOG.md`, the Git tag `v<version>` and the ZIP name always match. `ReleaseTest` and `bin/devimg package` check this; do not bypass or weaken these checks.
 - Before installing or publishing while there are entries under “Unreleased”, ask whether the version number should be updated.
 - Commit, tag, push, advancing `stable` and deployment require explicit approval.
+- Pushing a tag `v<version>` publishes a public GitHub release automatically (`.github/workflows/tests.yml`). Approval to push such a tag is approval to publish that release.
 
 ## Branches
 
@@ -15,7 +16,7 @@ Binding for everyone working on the project, including AI assistants. General co
 - `stable` contains only approved stable releases (`x.y.z`, no release candidates). It moves forward only (fast-forward), never by force-push.
 - Version tags `v<version>` mark the state of each release and release candidate.
 - Production installations using Git follow `stable` and update with `git pull --ff-only`. Release candidates are installed by tag or ZIP.
-- Do not introduce further permanent branches or deployment automation.
+- Do not introduce further permanent branches or deployment automation. The release workflow only publishes GitHub releases; deployment stays manual.
 - Procedure and commands: [docs/development.md](docs/development.md#branches).
 
 ## Update safety

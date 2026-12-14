@@ -29,7 +29,7 @@ Run `composer install` once, and `npm install` in `tests/browser` for the browse
 | `composer test:apache` | `.htaccess`, access rules, headers, parallel requests; needs `DEVIMG_HTTPD` (path to Apache) | changes to `.htaccess` |
 | `composer test:load` | 200 images on one page | changes to cache or resource protection |
 
-Further settings are listed at the top of the scripts (`tests/browser/run.mjs`, `tests/browser/load.mjs`, `tests/apache/run.php`). CI (`.github/workflows/tests.yml`) runs `composer test` on Linux with PHP 8.3, 8.4 and 8.5.
+Further settings are listed at the top of the scripts (`tests/browser/run.mjs`, `tests/browser/load.mjs`, `tests/apache/run.php`). CI (`.github/workflows/tests.yml`) runs `composer test` on Linux with PHP 8.3, 8.4 and 8.5 for every push and pull request. If that passes, it builds the installation ZIP and keeps it for 14 days as the artifact `package` of the workflow run, without publishing anything.
 
 **Load test against an installation** (`BASE=https://<host> composer test:load`): it creates real load. On shared hosting, pick a quiet time and start with `COUNT=20`.
 
@@ -71,10 +71,20 @@ Production installations using Git follow `stable`. Release candidates are insta
 3. `composer test`, plus the other tests depending on the change.
 4. Commit.
 5. `git tag -a v<version> -m "DevImages <version>"`, then `composer test -- --filter ReleaseTest`.
-6. With a clean working directory: `php bin/devimg package` → `dist/devimages-<version>.zip`.
-7. `git push origin main v<version>`.
-8. Stable releases only: `git push origin "v<version>^{commit}:refs/heads/stable"`.
+6. `git push origin main v<version>`. **Pushing the tag publishes the release** (see below).
+7. Check that the workflow run of the tag succeeded and that the release has its ZIP.
+8. Stable releases only, after step 7: `git push origin "v<version>^{commit}:refs/heads/stable"`.
 
 `ReleaseTest` checks that version, change log and tag match. A package with unreleased changes is named `…+unreleased.zip`.
 
-**Patch release while `main` contains unfinished work:** commit on `stable`, run steps 1 to 6 there, `git push origin stable v<version>`, then merge `stable` into `main`.
+**Patch release while `main` contains unfinished work:** commit on `stable`, run steps 1 to 5 there, `git push origin v<version>`, check the run (step 7), then `git push origin stable` and merge `stable` into `main`.
+
+### Automated GitHub release
+
+A pushed tag `v<version>` runs the tests and builds the ZIP from the tagged commit. Only if both succeed, the workflow creates the GitHub release `DevImages <version>` and attaches `devimages-<version>.zip`; a release candidate is marked as pre-release. It publishes nothing if the tag differs from `ApiController::VERSION` or `CHANGELOG.md` still has entries under “Unreleased”. It uses the built-in `GITHUB_TOKEN`; no further access token is needed.
+
+If the run fails for a passing reason (for example a network error), start its failed jobs again on GitHub. If the code has to change, do not move the tag: release the fix under the next version number.
+
+The release does not install anything: deployment to a server remains a manual step ([installation](installation.md)).
+
+**Package without releasing:** `php bin/devimg package` writes `dist/devimages-<version>.zip` locally, from the files in the working directory (so commit first). Alternatively take the artifact `package` of any workflow run.

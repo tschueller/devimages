@@ -8,6 +8,10 @@ All notable changes to DevImages are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Releases are published on GitHub with the installation ZIP attached.
+
 ### Fixed
 
 - Operator pages: headings in the intro block no longer stick to the text above them.
