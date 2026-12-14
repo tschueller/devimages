@@ -15,8 +15,8 @@ final class Packager
     private const DOCS = ['docs/installation.md', 'docs/configuration.md', 'docs/resource-protection.md', 'docs/photo-library.md', 'docs/development.md', 'docs/architecture.md', 'docs/images/generator.png'];
     // config/ is listed file by file: local copies of the operator configuration (with its token) never ship.
     private const INCLUDE = ['public', 'src', 'config/.htaccess', 'config/config.defaults.php', 'config/config.example.php', 'library', 'resources', 'bin', 'storage/.htaccess', 'storage/.gitkeep', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', '.htaccess'];
-    /** The operator's own photos and pages never ship either. */
-    private const OWN_FILES = '#^(library|public)/own/#';
+    /** The operator's own photos and pages never ship either, in any letter case: Windows treats "Own" like "own". */
+    private const OWN_FILES = '#^(library|public)/own/#i';
 
     /**
      * Writes the ZIP and returns the process exit code (0 = success).

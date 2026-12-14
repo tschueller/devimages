@@ -8,6 +8,11 @@ All notable changes to DevImages are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Security
+
+- `bin/devimg package` leaves out `library/own/` and `public/own/` in any letter case. Under Windows, a folder written differently, such as `Own`, ended up in the ZIP.
+- Photo import: a colour profile embedded in a PNG is unpacked up to 4 MiB only. A crafted file could use an excessive amount of memory.
+
 ## [1.0.0] – 2026-12-14
 
 First stable release, functionally unchanged from 1.0.0-rc.4.

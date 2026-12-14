@@ -70,6 +70,31 @@ final class PackagerTest extends TestCase
         $this->assertSame([true, false, true, false], $found);
     }
 
+    /** Windows treats "Own" like "own", so a folder written differently holds private files all the same. */
+    public function testOwnFoldersAreExcludedInAnyLetterCase(): void
+    {
+        $dir = TestEnv::tempDir('zipcase');
+        mkdir($dir . '/project/library/Own', 0775, true);
+        mkdir($dir . '/project/public/OWN', 0775, true);
+        file_put_contents($dir . '/project/library/Own/private.jpg', 'private');
+        file_put_contents($dir . '/project/public/OWN/privacy.html', 'private');
+        file_put_contents($dir . '/project/public/index.php', 'front controller');
+
+        ob_start();
+        Packager::run($dir . '/project', $dir . '/p.zip');
+        ob_end_clean();
+
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($dir . '/p.zip'));
+        $names = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $names[] = $zip->getNameIndex($i);
+        }
+        $zip->close();
+        TestEnv::removeDir($dir);
+        $this->assertEqualsCanonicalizing(['public/index.php', 'storage/'], $names);
+    }
+
     /** A local copy of the configuration may hold the diagnostics token: only the shipped files are packaged. */
     public function testOnlyShippedConfigurationFilesArePackaged(): void
     {

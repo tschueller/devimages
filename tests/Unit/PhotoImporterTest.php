@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Tschueller\DevImages\Tests\Unit;
 
+use Tschueller\DevImages\Library\ColorProfile;
 use Tschueller\DevImages\Library\PhotoImporter;
 use Tschueller\DevImages\Library\PhotoLibrary;
 use Tschueller\DevImages\Support\Storage;
@@ -157,6 +158,16 @@ final class PhotoImporterTest extends TestCase
         $this->assertStringContainsString('"Display P3"', $warnings[0]);
         $this->assertSame([], $this->importer()->inspect($this->dir . '/srgb.jpg')['warnings']);
         $this->assertSame([], $this->importer()->inspect($this->dir . '/none.jpg')['warnings']);
+    }
+
+    /** A PNG stores its profile compressed: a few kilobytes must not unpack into any amount of memory. */
+    public function testOversizedPngColourProfileIsNotUnpacked(): void
+    {
+        PhotoFixtures::pngWithProfile($this->dir . '/p3.png', 'Display P3');
+        $this->assertSame('Display P3', ColorProfile::name($this->dir . '/p3.png', 'png'));
+
+        PhotoFixtures::pngWithProfile($this->dir . '/huge.png', 'Display P3', 8 * 1024 * 1024);
+        $this->assertSame('unknown', ColorProfile::name($this->dir . '/huge.png', 'png'), 'present, but not unpacked');
     }
 
     /** Files that make an id unavailable. */

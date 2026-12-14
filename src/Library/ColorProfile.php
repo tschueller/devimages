@@ -15,6 +15,9 @@ final class ColorProfile
     /** Only the start of a file is searched: profiles are stored before the image data. */
     private const READ_LIMIT = 4194304;
 
+    /** Upper bound for a compressed profile after unpacking, so that a crafted file cannot use up the memory. */
+    private const MAX_PROFILE_SIZE = 4194304;
+
     /**
      * Returns the profile's description, "unknown" if it cannot be read, or null if no profile is embedded.
      *
@@ -82,8 +85,8 @@ final class ColorProfile
                 if ($nameEnd === false) {
                     return '';
                 }
-                // Without zlib the profile cannot be inspected; it is still reported as present.
-                $profile = function_exists('gzuncompress') ? @gzuncompress(substr($body, $nameEnd + 2)) : false;
+                // Without zlib, or above the size limit, the profile is not inspected; it is still reported as present.
+                $profile = function_exists('gzuncompress') ? @gzuncompress(substr($body, $nameEnd + 2), self::MAX_PROFILE_SIZE) : false;
                 return $profile === false ? '' : $profile;
             }
             $pos += 12 + $length;
