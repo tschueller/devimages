@@ -8,6 +8,10 @@ All notable changes to DevImages are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.0.0-rc.4] – 2026-12-14
+
+Fourth release candidate.
+
 ### Added
 
 - Releases are published on GitHub with the installation ZIP attached.

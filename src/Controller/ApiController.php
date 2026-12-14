@@ -12,7 +12,7 @@ use Tschueller\DevImages\Library\PhotoLibrary;
 /** JSON endpoints: GET /api/meta, GET /api/photos */
 final class ApiController
 {
-    public const VERSION = '1.0.0-rc.3';
+    public const VERSION = '1.0.0-rc.4';
 
     /**
      * @param Config       $config  Limits and defaults to publish.
