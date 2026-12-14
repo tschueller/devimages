@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please send it to **security@schueller.me**, not as a public issue. Name the version, describe the problem, give the steps to reproduce it and the impact you expect. The newest published version is supported.
+Please report it privately, not as a public issue: use GitHub’s [private vulnerability reporting](https://github.com/tschueller/devimages/security/advisories/new) or send it to **security@schueller.me**. Name the version, describe the problem, give the steps to reproduce it and the impact you expect. The newest published version is supported.
 
 ## What DevImages protects
 
