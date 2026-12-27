@@ -117,6 +117,9 @@ img { max-width: 100%; }
   flex: 1; min-height: 44px; border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 650;
   border-radius: 8px; cursor: pointer; padding: .4rem .8rem;
 }
+@media (max-width: 400px) {
+  .tabs button, #avatar-shapes label { padding-inline: .25rem; font-size: .9rem; }
+}
 .tabs button:hover { color: var(--text); }
 .tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, .18); }
 
@@ -127,6 +130,7 @@ legend, .label { font-weight: 650; font-size: .95rem; padding: 0; margin-bottom:
 .field { margin-bottom: 1.25rem; }
 .row { display: flex; gap: .75rem; flex-wrap: wrap; align-items: flex-end; }
 .row > * { flex: 1 1 140px; min-width: 0; }
+.avatar-inputs { align-items: flex-start; }
 input[type="text"], input[type="number"], textarea, select {
   width: 100%; min-height: 44px; padding: .55rem .75rem; font: inherit; color: var(--text);
   background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 8px;
@@ -149,6 +153,9 @@ input[type="color"] { width: 52px; height: 44px; padding: 3px; border: 1.5px sol
 .seg label:hover { color: var(--text); }
 .seg input:checked + label { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, .18); }
 .seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }
+#avatar-type summary { min-height: 32px; padding-block: .25rem; cursor: pointer; font-weight: 650; }
+#avatar-type-summary { font-size: .875rem; font-weight: 400; color: var(--muted); }
+.avatar-type-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; margin-top: .5rem; }
 .seg-wide label { flex: 1; }
 .seg-wide { display: flex; }
 
@@ -185,6 +192,7 @@ input[type="color"] { width: 52px; height: 44px; padding: 3px; border: 1.5px sol
   border: 1px solid var(--border); border-radius: 10px; padding: 12px;
 }
 .stage img { display: block; max-width: 100%; max-height: calc(70vh - 24px); width: auto; height: auto; border-radius: 4px; }
+.stage[data-type="avatar"] img { border-radius: 0; }
 .stage[data-state="loading"] img { opacity: .45; }
 .stage[data-state="error"] img { display: none; }
 .stage .msg { display: none; text-align: center; padding: 1rem; max-width: 36ch; }

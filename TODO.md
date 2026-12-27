@@ -5,7 +5,6 @@ Possible extensions that are deliberately not implemented yet. Please discuss on
 ## Planned extensions
 
 - **Dynamic IP allowlist:** authenticated registration that grants access for a limited time.
-- **Avatar generation:** for example SVG avatars with initials.
 
 ## Optional enhancements
 

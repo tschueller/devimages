@@ -54,7 +54,7 @@ final class DocsExamplesTest extends TestCase
                 $this->assertSame(200, $follow['status'], "redirect target of $path");
             }
             $type = $r['headers']['content-type'] ?? '';
-            if (str_starts_with($path, '/placeholder') || (str_starts_with($path, '/photo') && $r['status'] === 200)) {
+            if (str_starts_with($path, '/avatar') || str_starts_with($path, '/placeholder') || (str_starts_with($path, '/photo') && $r['status'] === 200)) {
                 $this->assertMatchesRegularExpression('#^image/#', $type, $path);
             }
         }

@@ -27,7 +27,11 @@ Run `composer install` once, and `npm install` in `tests/browser` for the browse
 | `composer test` | PHP tests (also separately: `test:unit`, `test:integration`) | before every commit |
 | `composer test:browser` | web interface, interaction, accessibility (WCAG 2.2 AA) | changes in `public/` or `src/Pages/` |
 | `composer test:apache` | `.htaccess`, access rules, headers, parallel requests; needs `DEVIMG_HTTPD` (path to Apache) | changes to `.htaccess` |
-| `composer test:load` | 200 images on one page | changes to cache or resource protection |
+| `composer test:load` | 200 images per type, including SVG avatars, on first and repeat loads | changes to cache or resource protection |
+
+The local browser run writes the README screenshot to `tests/browser/output/generator-readme.png` with the example host shown in the URL field. Review it before updating `docs/images/generator.png`.
+
+Run `composer test:load` with `KIND=avatar` to test repeated SVG avatar requests. The second local pass checks that every response is a server cache hit.
 
 Further settings are listed at the top of the scripts (`tests/browser/run.mjs`, `tests/browser/load.mjs`, `tests/apache/run.php`). CI (`.github/workflows/tests.yml`) runs `composer test` on Linux with PHP 8.3, 8.4 and 8.5 for every push and pull request. If that passes, it builds the installation ZIP and keeps it for 14 days as the artifact `package` of the workflow run, without publishing anything.
 
@@ -36,7 +40,7 @@ Further settings are listed at the top of the scripts (`tests/browser/run.mjs`, 
 ## 4. Conventions
 
 - No new runtime dependencies without a clear benefit.
-- If the appearance of images changes, increase `RENDER_VERSION` in `PlaceholderSpec` or `PhotoRenderer`.
+- If the appearance of images changes, increase `RENDER_VERSION` in `PlaceholderSpec`, `AvatarSpec` or `PhotoRenderer`.
 - Add new settings to `config.defaults.php`, `ConfigValidator`, `config.example.php` and the [configuration](configuration.md) together.
 - Write line breaks in PHP strings as `"\n"`, never as a real line break (`LineBreakTest`).
 - No functions deprecated in PHP 8.5 such as `imagedestroy()` or `curl_close()`.

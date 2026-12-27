@@ -45,14 +45,18 @@ Waiting requests do occupy PHP processes, though. If the hosting has only a few,
 | | Server cache | Browser cache |
 |---|---|---|
 | Where | on the server (`storage/cache/`) | at the visitor |
-| What | raster images | all images, including SVG |
+| What | raster images and SVG avatars | all images, including SVG |
 | How long | up to 30 days after the last request, as long as there is room | 7 days without asking, then revalidation (HTTP 304) |
 | Effect | saves generation; the request still arrives and costs some server resources | within the 7 days there is usually no request at all |
 
-- **SVG is not stored on the server:** it is created in milliseconds, and arbitrary texts would fill the cache. In return, its budget is four times as large.
+- **SVG placeholders bypass the server cache.** They take milliseconds to create, and arbitrary texts would fill the cache. The default SVG budget is four times the raster budget.
 - Placeholders **without a file extension are SVG**. For frequent requests without a browser cache, for example in automated tests, append `.png`: a stored PNG costs no token anymore.
 - The cache is limited to **2048 MB** and **10,000 files**. Beyond that, the images unused for the longest time are deleted until 80 % is in use. With many large photos the size limit applies (200 of them can take over 1 GB), with small images the file limit.
 - The header `X-DevImg-Cache` shows `HIT`, `MISS` or `NONE` (without server cache).
+
+### Avatars on live websites
+
+Use stable URLs such as `/avatar/48.svg?initials=TS` to reuse cached images across visitors. All avatar formats share the server cache limits. On a miss, SVG avatars use the SVG budget and PNG and WebP use the raster budget.
 
 ## Example: a page with 200 images
 

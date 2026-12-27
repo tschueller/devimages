@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DevImages – placeholder &amp; sample images by URL</title>
-  <meta name="description" content="Self-hosted image service for developers: generated placeholder images and sample photos, usable directly from a URL.">
+  <title>DevImages – placeholders, avatars &amp; photos by URL</title>
+  <meta name="description" content="Self-hosted image service for developers: generated placeholders, avatars and sample photos, usable directly from a URL.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -28,7 +28,7 @@
 <main id="main" class="container">
   <div class="intro">
     <h1>Images for developers, by URL</h1>
-    <p>Generated placeholders and sample photos. Pick your options, copy the URL, use it anywhere &ndash; no account, no API key.</p>
+    <p>Generated placeholders, avatars and sample photos. Pick your options, copy the URL, use it anywhere &ndash; no account, no API key.</p>
   </div>
 <?= $notice ?>
 
@@ -42,6 +42,7 @@
       <div class="tabs" role="tablist" aria-label="Image type">
         <button type="button" role="tab" id="tab-ph" aria-controls="panel-ph" aria-selected="true">Placeholder</button>
         <button type="button" role="tab" id="tab-photo" aria-controls="panel-photo" aria-selected="false" tabindex="-1">Photo</button>
+        <button type="button" role="tab" id="tab-avatar" aria-controls="panel-avatar" aria-selected="false" tabindex="-1">Avatar</button>
       </div>
 
       <fieldset id="size-set">
@@ -140,6 +141,78 @@
         <fieldset>
           <legend>Format</legend>
           <div class="seg" id="photo-formats"></div>
+        </fieldset>
+      </div>
+
+      <div id="panel-avatar" role="tabpanel" aria-labelledby="tab-avatar" hidden>
+        <div class="row avatar-inputs">
+          <div>
+            <label class="label" for="avatar-size">Size (pixels)</label>
+            <input id="avatar-size" type="number" inputmode="numeric" step="1" aria-describedby="avatar-size-error">
+            <p class="error-text" id="avatar-size-error" hidden></p>
+          </div>
+          <div>
+            <label class="label" for="initials">Initials</label>
+            <input id="initials" type="text" value="TS" autocomplete="off" spellcheck="false" aria-describedby="initials-hint initials-error">
+            <p class="error-text" id="initials-error" hidden></p>
+          </div>
+        </div>
+        <p class="hint field" id="initials-hint">One or two letters, shown in uppercase. Leave empty for a person icon.</p>
+
+        <fieldset>
+          <legend>Shape</legend>
+          <div class="seg" id="avatar-shapes"></div>
+        </fieldset>
+
+        <details id="avatar-type" class="field">
+          <summary>Typography <span id="avatar-type-summary"></span></summary>
+          <div class="avatar-type-fields">
+            <div>
+              <label class="label" for="avatar-weight">Font weight</label>
+              <select id="avatar-weight"></select>
+            </div>
+            <div>
+              <label class="label" for="avatar-fontsize">Font size (%)</label>
+              <input type="number" id="avatar-fontsize" inputmode="numeric" step="1" aria-describedby="avatar-fontsize-hint avatar-fontsize-error">
+            </div>
+          </div>
+          <p class="hint" id="avatar-fontsize-hint">Wide initials shrink to fit.</p>
+          <p class="error-text" id="avatar-fontsize-error" hidden></p>
+          <button type="button" class="btn btn-secondary btn-small mt-s" id="avatar-type-reset">Reset typography</button>
+        </details>
+
+        <div class="field">
+          <label class="label" for="avatar-seed">Colour seed (optional)</label>
+          <input type="text" id="avatar-seed" autocomplete="off" spellcheck="false" aria-describedby="avatar-seed-hint avatar-seed-error">
+          <p class="hint" id="avatar-seed-hint">Use a seed instead of the initials to pick a repeatable background colour.</p>
+          <p class="error-text" id="avatar-seed-error" hidden></p>
+        </div>
+        <fieldset>
+          <legend>Background colour</legend>
+          <label class="check"><input type="checkbox" id="avatar-bg-auto" checked> Automatic</label>
+          <div id="avatar-bg-box" hidden>
+            <div class="color-row mt-s">
+              <input type="color" id="avatar-bg-picker" aria-label="Background colour picker">
+              <input type="text" id="avatar-bg-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background hex colour" aria-describedby="avatar-bg-error">
+            </div>
+            <p class="error-text" id="avatar-bg-error" hidden></p>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Text and icon colour</legend>
+          <label class="check"><input type="checkbox" id="avatar-fg-auto" checked> Auto contrast</label>
+          <div id="avatar-fg-box" hidden>
+            <div class="color-row mt-s">
+              <input type="color" id="avatar-fg-picker" aria-label="Foreground colour picker">
+              <input type="text" id="avatar-fg-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Foreground hex colour" aria-describedby="avatar-fg-error">
+            </div>
+            <p class="error-text" id="avatar-fg-error" hidden></p>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Format</legend>
+          <div class="seg" id="avatar-formats"></div>
+          <p class="hint" id="avatar-svg-hint">SVG uses the viewer’s fonts and may substitute another weight. Choose PNG or WebP for consistent lettering.</p>
         </fieldset>
       </div>
     </section>

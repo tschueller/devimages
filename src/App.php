@@ -8,6 +8,7 @@ use Tschueller\DevImages\Cache\GenerationPipeline;
 use Tschueller\DevImages\Cache\Pruner;
 use Tschueller\DevImages\Config\Config;
 use Tschueller\DevImages\Controller\ApiController;
+use Tschueller\DevImages\Controller\AvatarController;
 use Tschueller\DevImages\Controller\DiagController;
 use Tschueller\DevImages\Controller\DocsController;
 use Tschueller\DevImages\Controller\ImageResponder;
@@ -91,6 +92,7 @@ final class App
         $responder = new ImageResponder($this->config, $this->pipeline);
         $selector = new Selector($this->library);
         $placeholder = new PlaceholderController($this->config, $responder, new RasterPlaceholder($this->config, $layout), new SvgPlaceholder($layout), $layout);
+        $avatar = new AvatarController($this->config, $responder);
         $photo = new PhotoController($this->config, $this->library, $selector, new PhotoRenderer($this->config, $this->library), $responder);
         $api = new ApiController($this->config, $this->library);
         $docs = new DocsController($this->config, $this->library);
@@ -102,6 +104,7 @@ final class App
         $r->get('#^/$#', $pages);
         $r->get('#^/(docs|credits)(/)?$#', $pages);
         $r->get('#^/placeholder/([^/]+)$#', $placeholder);
+        $r->get('#^/avatar/([^/]+)$#', $avatar);
         $r->get('#^/photo/([^/]+)$#', $photo);
         $r->get('#^/api/meta$#', $api->meta(...));
         $r->get('#^/api/photos$#', $api->photos(...));
@@ -155,7 +158,7 @@ final class App
     {
         try {
             if (strlen($request->uri) > (int) $this->config->get('limits.max_url_length')) {
-                throw new ApiException(414, 'uri_too_long', 'The request URL is too long.', 'Shorten the text parameter.');
+                throw new ApiException(414, 'uri_too_long', 'The request URL is too long.', 'Shorten the URL, for example by shortening text or seed.');
             }
             $response = $this->router->dispatch($request);
         } catch (ApiException $e) {

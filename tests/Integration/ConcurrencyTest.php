@@ -16,6 +16,14 @@ final class ConcurrencyTest extends TestCase
         $this->assertSame([5000, 5000, 5000, 5000, 5000, 5000], array_column($results, 'len'), 'nobody was turned away');
     }
 
+    /** Cached SVG requests must share the same lock as other cacheable formats. */
+    public function testParallelSvgRequestsGenerateOnce(): void
+    {
+        [$results, $generations] = $this->runWorkers(6, static fn (int $i): array => ['avatar', '4', 'svg']);
+        $this->assertSame(1, $generations);
+        $this->assertCount(5, array_filter($results, fn ($r) => $r['hit'] && $r['len'] === 5000));
+    }
+
     public function testParallelIdenticalRequestsGenerateOnce(): void
     {
         [$results, $generations] = $this->runWorkers(8, static fn (int $i): array => []);

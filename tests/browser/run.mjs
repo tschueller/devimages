@@ -422,6 +422,89 @@ group('photo');
   await page.context().close();
 }
 
+// Match the README example with a stable host name instead of the temporary test server port.
+if (!process.env.BASE) {
+  const page = await newPage({ width: 1200, height: 800 });
+  await page.goto('/');
+  await waitOk(page);
+  await page.locator('#tab-photo').click();
+  await page.locator('#categories .chip', { hasText: 'Nature' }).click();
+  await page.locator('label[for=pick-seed]').click();
+  await page.locator('#seed').fill('card-1');
+  await settle(page);
+  await page.locator('#seed').blur();
+  await page.locator('#url').evaluate((input) => { input.value = input.value.replace(location.origin, 'http://images.example.com'); });
+  await page.screenshot({ path: path.join(OUT, 'generator-readme.png'), fullPage: true });
+  await page.context().close();
+}
+
+group('avatar');
+{
+  const page = await newPage(VIEWPORTS.desktop);
+  await page.goto('/');
+  await waitOk(page);
+  await page.locator('#tab-ph').focus();
+  await page.keyboard.press('End');
+  await settle(page);
+  check('End selects the avatar tab', (await urlValue(page)).endsWith('/avatar/80.svg?initials=TS'));
+  await page.screenshot({ path: path.join(OUT, 'generator-avatar-desktop.png'), fullPage: true });
+  const typography = page.locator('#avatar-type summary');
+  const inputsAligned = () => page.evaluate(() => {
+    const size = document.getElementById('avatar-size').getBoundingClientRect();
+    const initials = document.getElementById('initials').getBoundingClientRect();
+    return Math.abs(size.top - initials.top) < 1;
+  });
+  check('avatar typography starts collapsed with the defaults visible', await page.locator('#avatar-weight').isHidden() && (await typography.innerText()).includes('SemiBold, 44%'));
+  await page.locator('#avatar-size').fill('513');
+  check('oversized avatar blocked', await page.locator('#avatar-size-error').isVisible());
+  check('avatar inputs stay aligned with a size error', await inputsAligned());
+  await page.locator('#avatar-size').fill('32');
+  await typography.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#avatar-weight').selectOption('700');
+  await page.locator('#avatar-fontsize').fill('71');
+  check('invalid font size blocked', await page.locator('#avatar-fontsize-error').isVisible());
+  await typography.click();
+  check('collapsed typography signals invalid input', (await typography.innerText()).includes('Fix font size') && await page.locator('#copy').isDisabled());
+  await typography.click();
+  await page.locator('#avatar-fontsize').fill('50');
+  await page.locator('#initials').fill('ABC');
+  check('invalid initials block copying', await page.locator('#initials-error').isVisible() && await page.locator('#copy').isDisabled());
+  check('avatar inputs stay aligned with an initials error', await inputsAligned());
+  await page.locator('#initials').fill('Ö');
+  await page.locator('label[for="avatar-shape-rounded"]').click();
+  await page.locator('label[for="avatar-format-png"]').click();
+  await page.locator('#avatar-seed').fill('team 7');
+  await settle(page);
+  check('avatar URL matches controls', (await urlValue(page)).endsWith('/avatar/32.png?initials=%C3%96&shape=rounded&weight=700&fontsize=50&seed=team%207'));
+  await typography.click();
+  check('collapsed typography shows changed settings', (await typography.innerText()).includes('Bold, 50%') && await page.locator('#avatar-weight').isHidden());
+  await page.locator('#initials').fill('');
+  check('guest icon hides font controls', await page.locator('#avatar-type').isHidden());
+  await page.locator('#avatar-bg-auto').uncheck();
+  await page.locator('#avatar-bg-hex').fill('abc');
+  await page.locator('#avatar-fg-auto').uncheck();
+  await settle(page);
+  await page.locator('#copy').click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  check('person icon with custom colours', copied.endsWith('/avatar/32.png?shape=rounded&bg=aabbcc&fg=ffffff'));
+  await page.setViewportSize({ width: 320, height: 740 });
+  check('avatar at 320px fits', await overflow(page) <= 0);
+  await page.screenshot({ path: path.join(OUT, 'generator-avatar-mobile.png'), fullPage: true });
+  await page.locator('#initials').fill('TS');
+  await typography.click();
+  check('expanded typography fits at 320px', await overflow(page) <= 0);
+  await page.locator('#avatar-type-reset').click();
+  await settle(page);
+  check('reset restores both typography defaults and omits the URL parameters', (await typography.innerText()).includes('SemiBold, 44%') && !/[?&](weight|fontsize)=/.test(await urlValue(page)));
+  await page.locator('#tab-avatar').focus();
+  await page.keyboard.press('ArrowRight');
+  await settle(page);
+  check('wrap to placeholder keeps original dimensions', (await urlValue(page)).includes('/placeholder/600x400.'));
+  check('no avatar page errors', page.errors.length === 0, page.errors.join(' | '));
+  await page.context().close();
+}
+
 /* ---------------------------------------------------------------- 4. keyboard-only flow and focus visibility */
 group('keyboard');
 {
@@ -458,6 +541,10 @@ group('docs');
   await page.waitForTimeout(2500);
   const broken = await page.evaluate(() => [...document.querySelectorAll('.example img')].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.getAttribute('src')));
   check('all example images load', broken.length === 0, broken.join(' | '));
+  const avatars = page.locator('[data-examples="avatar"] img');
+  await avatars.first().scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-examples="avatar"] img')].every((img) => img.complete));
+  check('three working avatar examples', await avatars.count() === 3 && await avatars.evaluateAll((imgs) => imgs.every((img) => img.naturalWidth === 96)));
   check('example count', (await page.locator('.example').count()) >= 10, 'examples: ' + (await page.locator('.example').count()));
   check('live limits filled in', (await page.locator('[data-meta="limits.max_size"]').first().innerText()) === '2000');
   const categoryCount = (await (await fetch(BASE + '/api/meta')).json()).categories.length;
@@ -514,6 +601,10 @@ for (const scheme of ['light', 'dark']) {
       const v2 = r2.violations.map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`);
       check(`axe photo tab ${scheme}: no violations`, v2.length === 0, v2.join(' || '));
       await page.screenshot({ path: path.join(OUT, `generator-photo-${scheme}.png`), fullPage: true });
+      await page.locator('#tab-avatar').click();
+      await settle(page);
+      const avatar = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
+      check('axe avatar tab ' + scheme, !avatar.violations.length, avatar.violations.map((v) => v.id).join(', '));
     }
     await page.context().close();
   }

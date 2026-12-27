@@ -1,6 +1,6 @@
 {
     "name": "tschueller/devimages",
-    "description": "Self-hosted image service for developers: dynamic placeholder images and free sample photos via URL.",
+    "description": "Self-hosted image service for developers: dynamic placeholder images, avatars and free sample photos via URL.",
     "type": "project",
     "license": "MIT",
     "require": {

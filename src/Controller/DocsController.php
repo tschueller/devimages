@@ -88,18 +88,41 @@ final class DocsController
         - $base/photo/400x400.webp?seed=card-1&category=animals,nature
         - $base/photo/1200x630.jpg?id={first-id-from-list-below}
 
+        ## Avatars (square profile pictures)
+
+        GET $base/avatar/{size}[.{format}]?initials=&shape=&weight=&fontsize=&seed=&bg=&fg=
+
+        - size: one integer from 16 to 512 pixels within $min-$max, size squared at most $maxPx.
+        - format: svg (default, viewer's fonts), png or webp (consistent lettering). All three support transparent corners.
+        - initials: one or two Latin, Greek or Cyrillic letters, displayed in uppercase. Percent-encode UTF-8. Missing or empty draws a person icon.
+        - shape: circle (default), rounded (20% corner radius) or square
+        - weight: 400 Regular, 500 Medium, 600 SemiBold (default), 700 Bold. PNG and WebP use Noto Sans. SVG viewers may substitute weights.
+        - fontsize: integer percentage of the side, 20-70 without the percent sign (default 44). Wide initials shrink to fit. Both font options apply to initials only.
+        - seed: optional, 1-100 printable characters. Picks a repeatable background instead of the initials. Different seeds can pick the same colour.
+        - bg: 3 or 6 hex digits without '#'. Overrides seed and initials. Otherwise use the seed or uppercase initials to pick one of 16 colours, or grey if neither is given.
+        - fg: letter or icon colour, 3 or 6 hex digits or auto (default, black or white for higher contrast)
+        - Keep private data out of URLs. Supply initials directly, never full names.
+        - HTTP 400: invalid_initials, invalid_shape, invalid_weight, invalid_fontsize, invalid_seed, invalid_color, invalid_size, unsupported_format or invalid_parameter.
+
+        Examples:
+        - $base/avatar/64.svg?initials=TS
+        - $base/avatar/48.png?initials=TS&shape=rounded&weight=700&fontsize=50&seed=team-7
+        - $base/avatar/80.webp?shape=square&bg=1e293b&fg=fff
+
         ## Discovery (JSON)
 
-        - GET $base/api/meta : limits, defaults, formats, categories
+        - GET $base/api/meta : limits, defaults, formats, avatar shapes and categories. Use avatar.min_size, avatar.max_size and avatar.step for avatar sizes. If min_size exceeds max_size, avatars are unavailable.
         - GET $base/api/photos[?category=slug] : all photos with id, title, alt, categories, license, source
 
         ## Errors
 
-        Invalid requests return JSON {"error": {"status", "code", "message", "hint"}}. HTTP 400 invalid input (size not a multiple of 10, out of range, bad colour/text, unsupported format), HTTP 404 unknown image id, HTTP 429 too many new images from your address, HTTP 503 busy (limit of all visitors used up or no free generation slot) or temporarily unable to generate. 429 and 503 carry Retry-After.
+        Invalid requests return JSON {"error": {"status", "code", "message", "hint"}}. HTTP 400 invalid input (photo or placeholder size not a multiple of 10, out of range, bad colour/text, unsupported format), HTTP 404 unknown image id, HTTP 414 URL too long (shorten text or seed), HTTP 429 too many new images from your address, HTTP 503 busy (limit of all visitors used up or no free generation slot) or temporarily unable to generate. 429 and 503 carry Retry-After.
 
         ## Caching
 
         Images are cacheable (ETag, Cache-Control; a matching If-None-Match gets HTTP 304). Random photo URLs redirect and are never cached; the redirect target is.
+
+        All avatar formats use the server cache when enabled. SVG placeholders bypass it. Cache hits and HTTP 304 cost no generation budget.
 
         ## Categories
 

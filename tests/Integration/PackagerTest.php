@@ -37,7 +37,7 @@ final class PackagerTest extends TestCase
         foreach (array_unique($m[1]) as $link) {
             $this->assertContains($link, $names, "README link $link must be shipped");
         }
-        foreach (['public/index.php', 'public/.htaccess', '.htaccess', 'src/App.php', 'config/config.defaults.php', 'library/CREDITS.md', 'resources/fonts/OFL.txt', 'resources/page.example.html', 'bin/devimg', 'storage/.htaccess'] as $required) {
+        foreach (['public/index.php', 'public/.htaccess', '.htaccess', 'src/App.php', 'config/config.defaults.php', 'library/CREDITS.md', 'resources/fonts/NotoSans-Regular.ttf', 'resources/fonts/NotoSans-Medium.ttf', 'resources/fonts/NotoSans-SemiBold.ttf', 'resources/fonts/NotoSans-Bold.ttf', 'resources/fonts/OFL.txt', 'resources/page.example.html', 'bin/devimg', 'storage/.htaccess'] as $required) {
             $this->assertContains($required, $names, $required);
         }
         foreach ($names as $n) {
@@ -181,6 +181,7 @@ final class PackagerTest extends TestCase
 
         try {
             foreach ([$lf, $crlf] as $root) {
+                $this->assertSame(['TS'], AppProbe::request($root, '/avatar/32?initials=ts')['lines'], $root);
                 $svg = AppProbe::request($root, '/placeholder/600x400.svg?text=ONE%0ATWO');
                 $this->assertSame(['ONE', 'TWO'], $svg['lines'], $root);
                 $this->assertSame(['ONE', 'TWO'], AppProbe::request($root, '/placeholder/600x400.svg?text=ONE%5CnTWO')['lines'], $root);

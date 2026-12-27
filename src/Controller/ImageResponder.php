@@ -48,7 +48,7 @@ final class ImageResponder
      * @param string                $format       Output format (png, jpg, webp, svg).
      * @param callable(): string    $generate     Produces the encoded image; called on a cache miss only.
      * @param array<string, string> $extraHeaders Additional response headers.
-     * @param bool                  $diskCache    False for SVG: generated on every request, never stored.
+     * @param bool                  $diskCache    False for SVG placeholders: generated on every request, never stored.
      * @throws \Tschueller\DevImages\Http\ApiException 429/503 from the resource protection.
      * @throws \Tschueller\DevImages\Support\StorageException If the protection cannot use its files.
      */

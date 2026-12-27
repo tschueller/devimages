@@ -31,6 +31,8 @@ final class ConfigDrivenTest extends TestCase
     public function testLimitsFromConfigApplyToApiAndMeta(): void
     {
         $s = $this->server(['limits' => ['max_size' => 500, 'max_pixels' => 100000, 'max_text_length' => 20]]);
+        $this->assertSame(200, $s->request('/avatar/316')['status']);
+        $this->assertSame(400, $s->request('/avatar/317')['status']);
         $this->assertSame(200, $s->request('/placeholder/500x200.png')['status']);
         $this->assertSame(400, $s->request('/placeholder/510x100.png')['status']);
         $this->assertSame(400, $s->request('/placeholder/500x300.png')['status'], 'pixel limit 100000');
@@ -73,7 +75,7 @@ final class ConfigDrivenTest extends TestCase
         for ($i = 0; $i < 10; $i++) {
             $this->assertSame(200, $s->request('/placeholder/100x100.png?text=n0')['status']);
         }
-        // SVG has no disk cache and therefore its own per-client budget, 4x larger by default (review finding M3).
+        // SVG placeholders bypass disk caching and use the SVG budget, 4x larger by default (review finding M3).
         $svg = [];
         for ($i = 0; $i < 14; $i++) {
             $svg[] = $s->request("/placeholder/100x100.svg?text=s$i")['status'];
