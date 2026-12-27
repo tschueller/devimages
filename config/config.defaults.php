@@ -23,7 +23,7 @@ return [
         'webp_quality'       => 80,
         'png_compression'    => 6,        // 0-9
     ],
-    'cache' => [ // server side disk cache for raster images; independent of 'protection' and of HTTP caching
+    'cache' => [ // server side disk cache for raster images and SVG avatars; independent of 'protection' and of HTTP caching
         'enabled'                => true,
         'max_size_mb'            => 2048,
         'max_files'              => 10000,

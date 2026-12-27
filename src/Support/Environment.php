@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Tschueller\DevImages\Support;
 
 use Tschueller\DevImages\Config\Config;
+use Tschueller\DevImages\Image\AvatarSpec;
 use Tschueller\DevImages\Image\Color;
 use Tschueller\DevImages\Image\PlaceholderSpec;
 use Tschueller\DevImages\Image\RasterPlaceholder;
@@ -41,7 +42,7 @@ final class Environment
 
         if (extension_loaded('gd')) {
             $gd = gd_info();
-            $add('GD FreeType', !empty($gd['FreeType Support']) ? 'ok' : 'fail', !empty($gd['FreeType Support']) ? 'supported' : 'missing: raster placeholders (PNG/JPEG/WebP) need it; SVG still works');
+            $add('GD FreeType', !empty($gd['FreeType Support']) ? 'ok' : 'fail', !empty($gd['FreeType Support']) ? 'supported' : 'missing: raster placeholders and avatar initials need it; SVG still works');
             $add('GD JPEG', !empty($gd['JPEG Support']) ? 'ok' : 'fail', !empty($gd['JPEG Support']) ? 'supported' : 'missing');
             $add('GD PNG', !empty($gd['PNG Support']) ? 'ok' : 'fail', !empty($gd['PNG Support']) ? 'supported' : 'missing');
             $add('GD WebP', !empty($gd['WebP Support']) ? 'ok' : 'fail', !empty($gd['WebP Support']) ? 'supported' : 'missing: WebP is a required output format of DevImages');
@@ -53,6 +54,12 @@ final class Environment
         if ($fontOk && function_exists('imagettfbbox')) {
             $box = @imagettfbbox(12, 0, $font, 'Test');
             $add('FreeType text rendering', $box !== false ? 'ok' : 'fail', $box !== false ? 'text can be measured' : 'imagettfbbox failed');
+        }
+
+        foreach (AvatarSpec::WEIGHTS as $weight => $face) {
+            $file = $this->config->root() . "/resources/fonts/NotoSans-$face.ttf";
+            $ok = is_readable($file) && (!function_exists('imagettfbbox') || @imagettfbbox(12, 0, $file, 'TS') !== false);
+            $add("Avatar font $weight", $ok ? 'ok' : 'fail', $ok ? "Noto Sans $face" : "Cannot use NotoSans-$face.ttf");
         }
 
         foreach ($this->renderChecks() as [$name, $ok, $detail]) {

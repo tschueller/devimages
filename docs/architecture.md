@@ -81,6 +81,12 @@ sequenceDiagram
 - The cache key contains everything that influences the result: parameters, renderer version, quality, font or source file.
 - Cache and protection are independent. If the cache fails, images are still delivered; if the counters fail, nothing is generated (503).
 
+### Avatar requests
+
+Avatar requests use the shared image pipeline. A fixed palette maps a hash of the seed or uppercase initials to a background colour. The cache key uses the resolved colours so equivalent seeds can share an entry.
+
+GD measures initials with the selected bundled Noto Sans font and uses it to render PNG and WebP. SVG requests the same weight from the viewer’s fonts. The selected typography and font fingerprint enter the cache key for initials.
+
 ### Photo selection
 
 ```mermaid
@@ -105,7 +111,8 @@ flowchart TD
 | Token bucket for the rate limit | pages with many images are possible without allowing continuous load |
 | Requests wait for a free generation slot | an `<img>` does not reload after an error |
 | Random photo through a redirect | every result can be repeated, the cache stays small |
-| Sizes only in steps of 10, no rounding | one URL means exactly one image |
+| Photos and placeholders in steps of 10, avatars in whole pixels | exact icon sizes such as 32 and 48 px without rounding |
+| Cache SVG avatars alongside raster images | repeated profile pictures can be served across visitors without using the generation budget |
 | Placeholders default to SVG | very cheap; in return no server cache and the viewer's font |
 | Photos default to JPEG | faster to generate than WebP, readable everywhere |
 

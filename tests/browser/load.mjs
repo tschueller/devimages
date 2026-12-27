@@ -12,7 +12,7 @@
 //   otherwise           starts PHP's development server, which answers one request at a time: this checks the limits,
 //                       but NOT the behaviour under parallel requests
 // Settings (environment variables):
-//   KIND            comma separated list of placeholder, photo, svg (default: all three)
+//   KIND            comma separated list of placeholder, photo, svg, avatar (default: all four)
 //   COUNT           images per page (default 200)
 //   SIZE            base image width in pixels (default 400, height is 3/4 of the width)
 //   PAUSE           fixed seconds to wait between placeholders and photos (with BASE only). Without it the test waits
@@ -45,7 +45,7 @@ const REPO = path.resolve(import.meta.dirname, '../..');
 const OUT = path.join(import.meta.dirname, 'output');
 const COUNT = Number(process.env.COUNT || 200);
 const SIZE = Number(process.env.SIZE || 400);
-const KINDS = (process.env.KIND || 'placeholder,photo,svg').split(',').map((k) => k.trim()).filter(Boolean);
+const KINDS = (process.env.KIND || 'placeholder,photo,svg,avatar').split(',').map((k) => k.trim()).filter(Boolean);
 const REMOTE = !!process.env.BASE;
 const PAUSE = process.env.PAUSE === undefined ? null : Number(process.env.PAUSE);
 // Raster budget per client of a running instance. /api/meta does not publish it: these are the shipped defaults.
@@ -149,12 +149,17 @@ async function startTarget() {
 
 /**
  * Builds COUNT URLs that all need a different image (different cache keys, not only different URLs).
- * @param {string} kind placeholder, photo or svg.
+ * @param {string} kind placeholder, photo, svg or avatar.
  * @param {string[]} photoIds Ids from /api/photos.
  * @returns {{path: string, width: number, height: number}[]} Path and expected size of every image.
  */
 function imageList(kind, photoIds) {
   return Array.from({ length: COUNT }, (_, i) => {
+    if (kind === 'avatar') {
+      const initials = String.fromCharCode(65 + Math.floor(i / 26) % 26, 65 + i % 26);
+      const side = 64 + Math.floor(i / 676);
+      return { path: '/avatar/' + side + '.svg?initials=' + initials, width: side, height: side };
+    }
     if (kind === 'photo') {
       // Each photo appears several times, each time in another size: id + size make the cache key unique.
       // The run id shifts width and height (300 combinations), so that later runs rarely meet cached sizes.
@@ -331,7 +336,7 @@ for (const kind of KINDS) {
   // Own test servers: a new instance per kind, with empty server cache and full rate limit budget.
   const target = await startTarget();
   // Only a running instance keeps its budget between loads. SVG has its own, four times as large: not tracked.
-  const budgeted = REMOTE && kind !== 'svg';
+  const budgeted = REMOTE && kind !== 'svg' && kind !== 'avatar';
   try {
     const meta = await waitFor(browser, target.base);
     version = meta.version;
@@ -352,7 +357,8 @@ for (const kind of KINDS) {
         const used = r.aborted ? images.length : (r.cache.MISS || 0) + (r.cache.NONE || 0);
         saveBudget(target.base, r.statuses[429] ? 0 : before - used);
       }
-      const passed = !r.aborted && r.failed === 0 && r.distinct === images.length;
+      const warm = kind !== 'avatar' || REMOTE || pass === 'first load' || r.cache.HIT === images.length;
+      const passed = warm && !r.aborted && r.failed === 0 && r.distinct === images.length;
       failed ||= !passed;
       console.log(`${passed ? 'PASS' : 'FAIL'}  ${pass} (${cacheLabel(r.cache)}): ${r.ok}/${images.length} loaded in ${r.seconds.toFixed(2)} s (${r.protocol})`);
       console.log(`        per image: median ${r.perImage.median.toFixed(2)} s, 95 % within ${r.perImage.p95.toFixed(2)} s, slowest ${r.perImage.max.toFixed(2)} s; ${r.megabytes.toFixed(2)} MB transferred`);

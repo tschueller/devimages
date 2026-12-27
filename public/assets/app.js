@@ -1,3 +1,4 @@
+/** Image generator: controls, URL, preview and copy state for all three image types. */
 import { loadMeta, loadPhotos, bindCopy, autoText, createElement } from '/assets/common.js';
 
 const $ = (id) => document.getElementById(id);
@@ -101,6 +102,7 @@ function snapSize(input) {
  * @returns {string|null} Path such as "/placeholder/600x400.png?bg=3b82f6", or null while an input is invalid.
  */
 function buildPath() {
+  if (state.type === 'avatar') return avatarPath();
   const err = sizeError();
   showError(els.sizeError, null, err);
   for (const input of [els.width, els.height]) {
@@ -163,6 +165,52 @@ function photoPath(size) {
   }
   const fmt = radioValue('photo-format');
   return `/photo/${size}.${fmt}` + (q.length ? '?' + q.join('&') : '');
+}
+
+/** Validate avatar fields and omit defaults and inactive controls from the URL. */
+function avatarPath() {
+  const size = $('avatar-size');
+  const spec = state.meta.avatar;
+  const valid = /^\d{1,5}$/.test(size.value) && size.validity.valid;
+  showError($('avatar-size-error'), size, valid ? '' : 'Use a whole number from ' + size.min + ' to ' + size.max + '.');
+  const initials = $('initials').value;
+  const letters = /^(?:(?=\p{L})[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]){0,2}$/u.test(initials);
+  showError($('initials-error'), $('initials'), letters ? '' : 'Use one or two Latin, Greek or Cyrillic letters.');
+  const q = [];
+  if (initials) q.push('initials=' + encodeURIComponent(initials));
+  const shape = radioValue('avatar-shape');
+  if (shape !== spec.default_shape) q.push('shape=' + shape);
+  const font = $('avatar-fontsize');
+  $('avatar-type').hidden = !initials;
+  const fontOk = !initials || (/^\d{2}$/.test(font.value) && font.validity.valid);
+  showError($('avatar-fontsize-error'), font, fontOk ? '' : `Use a whole number from ${font.min} to ${font.max}.`);
+  const weight = Number($('avatar-weight').value);
+  $('avatar-type-summary').textContent = fontOk
+    ? `· ${spec.weights[weight]}, ${font.value}%`
+    : '· Fix font size';
+  if (initials && weight !== spec.default_weight) q.push('weight=' + weight);
+  if (initials && Number(font.value) !== spec.default_fontsize) q.push('fontsize=' + font.value);
+  const automatic = $('avatar-bg-auto').checked;
+  $('avatar-seed').disabled = !automatic;
+  const seed = automatic ? $('avatar-seed').value : '';
+  const seedOk = [...seed].length <= spec.max_seed_length && !/\p{Cc}/u.test(seed);
+  showError($('avatar-seed-error'), $('avatar-seed'), seedOk ? '' : 'Use at most 100 printable characters.');
+  if (seed) q.push('seed=' + encodeURIComponent(seed));
+  let coloursOk = true;
+  for (const key of ['bg', 'fg']) {
+    const prefix = 'avatar-' + key;
+    const auto = $(prefix + '-auto').checked;
+    $(prefix + '-box').hidden = auto;
+    const input = $(prefix + '-hex');
+    const hex = normHex(input.value);
+    showError($(prefix + '-error'), input, auto || hex ? '' : 'Enter 3 or 6 hex digits.');
+    if (!auto && !hex) coloursOk = false;
+    if (!auto) q.push(key + '=' + hex);
+  }
+  const format = radioValue('avatar-format');
+  $('avatar-svg-hint').hidden = format !== 'svg';
+  if (!valid || !letters || !fontOk || !seedOk || !coloursOk) return null;
+  return '/avatar/' + size.value + '.' + format + (q.length ? '?' + q.join('&') : '');
 }
 
 /* ------------------------------------------------------------------ preview */
@@ -365,6 +413,7 @@ function describeResult(res, blob, image) {
   if (requested) text += ` · The original is smaller than ${requested}; images are never upscaled.`;
   els.previewMeta.textContent = text;
   els.preview.alt = state.type === 'photo' && id ? (state.photos.find((x) => x.id === id)?.alt || 'Sample photo') : `Placeholder image ${w} by ${height} pixels`;
+  if (state.type === 'avatar') els.preview.alt = 'Avatar preview: ' + ($('initials').value || 'person icon');
   els.pin.hidden = !state.shownId;
 }
 
@@ -428,19 +477,20 @@ function markSwatch() {
 }
 
 /**
- * Creates the format radio buttons.
+ * Creates format or shape radio buttons.
  * @param {string} boxId Container element id.
  * @param {string} name Radio group name.
- * @param {string[]} formats Formats from /api/meta.
- * @param {string} def Default format (checked).
+ * @param {string[]} options Formats or shapes from /api/meta.
+ * @param {string} def Default selection (checked).
  */
-function buildFormats(boxId, name, formats, def) {
+function buildOptions(boxId, name, options, def) {
   const box = $(boxId);
-  for (const f of formats) {
+  for (const f of options) {
     const id = `${name}-${f}`;
     const input = createElement('input', { type: 'radio', name, id, value: f });
     if (f === def) input.checked = true;
-    box.append(input, createElement('label', { for: id, text: f === 'jpg' ? 'JPEG' : f.toUpperCase() }));
+    const label = name === 'avatar-shape' ? f[0].toUpperCase() + f.slice(1) : f.toUpperCase();
+    box.append(input, createElement('label', { for: id, text: f === 'jpg' ? 'JPEG' : label }));
     input.addEventListener('change', () => refresh());
   }
 }
@@ -507,33 +557,36 @@ function updatePickMode() {
 }
 
 /**
- * Switches between the placeholder and the photo tab.
- * @param {'ph'|'photo'} type Tab to show.
+ * Switches image types while preserving the other tabs’ input values.
+ * @param {'ph'|'photo'|'avatar'} type Tab to show.
  * @param {boolean} [focus] Move keyboard focus to the tab (arrow key navigation).
  */
 function setType(type, focus) {
   state.type = type;
-  const ph = type === 'ph';
-  $('tab-ph').setAttribute('aria-selected', String(ph));
-  $('tab-ph').tabIndex = ph ? 0 : -1;
-  $('tab-photo').setAttribute('aria-selected', String(!ph));
-  $('tab-photo').tabIndex = ph ? -1 : 0;
-  $('panel-ph').hidden = !ph;
-  $('panel-photo').hidden = ph;
+  for (const tab of document.querySelectorAll('[role="tab"]')) {
+    const active = tab.id === 'tab-' + type;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !active;
+    if (active && focus) tab.focus();
+  }
+  $('size-set').hidden = type === 'avatar';
+  els.stage.dataset.type = type;
   els.pin.hidden = true;
-  if (focus) $(ph ? 'tab-ph' : 'tab-photo').focus();
   state.settled = null; // switching the tab must reload even if the URL happens to be the same
   refresh();
 }
 
 /** Tab switching by click and by arrow, Home and End keys (WAI-ARIA tabs pattern). */
 function bindTabs() {
-  $('tab-ph').addEventListener('click', () => setType('ph'));
-  $('tab-photo').addEventListener('click', () => setType('photo'));
+  const types = ['ph', 'photo', 'avatar'].filter((type) => !$('tab-' + type).hidden);
+  for (const type of types) $('tab-' + type).addEventListener('click', () => setType(type));
   document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
-    const next = e.key === 'Home' ? 'ph' : e.key === 'End' ? 'photo' : (state.type === 'ph' ? 'photo' : 'ph');
+    const offset = e.key === 'ArrowLeft' ? -1 : 1;
+    const index = (types.indexOf(state.type) + types.length + offset) % types.length;
+    const next = e.key === 'Home' ? types[0] : e.key === 'End' ? types.at(-1) : types[index];
     setType(next, true);
   });
 }
@@ -588,9 +641,41 @@ async function init() {
     refresh();
   });
 
+  const side = $('avatar-size');
+  side.min = m.avatar.min_size;
+  side.max = m.avatar.max_size;
+  side.value = Math.max(m.avatar.min_size, Math.min(80, m.avatar.max_size));
+  if (m.avatar.min_size > m.avatar.max_size) $('tab-avatar').hidden = true;
+  const font = $('avatar-fontsize');
+  font.min = m.avatar.min_fontsize;
+  font.max = m.avatar.max_fontsize;
+  font.value = m.avatar.default_fontsize;
+  const weight = $('avatar-weight');
+  for (const [value, text] of Object.entries(m.avatar.weights)) {
+    weight.append(createElement('option', { value, text }));
+  }
+  weight.value = m.avatar.default_weight;
+  weight.addEventListener('change', () => refresh());
+  $('avatar-type-reset').addEventListener('click', () => {
+    weight.value = m.avatar.default_weight;
+    font.value = m.avatar.default_fontsize;
+    refresh();
+  });
+  buildOptions('avatar-formats', 'avatar-format', m.avatar.formats, m.avatar.default_format);
+  buildOptions('avatar-shapes', 'avatar-shape', m.avatar.shapes, m.avatar.default_shape);
+  for (const id of ['avatar-size', 'avatar-fontsize', 'initials', 'avatar-seed', 'avatar-bg-auto', 'avatar-fg-auto']) {
+    $(id).addEventListener('input', () => refresh());
+  }
+  for (const key of ['bg', 'fg']) {
+    const hex = $('avatar-' + key + '-hex');
+    const picker = $('avatar-' + key + '-picker');
+    setColor(hex, picker, key === 'bg' ? '2563eb' : 'ffffff');
+    bindColor(hex, picker, () => refresh());
+  }
+
   buildSwatches();
-  buildFormats('ph-formats', 'ph-format', m.placeholder.formats, m.placeholder.default_format);
-  buildFormats('photo-formats', 'photo-format', m.photo.formats, m.photo.default_format);
+  buildOptions('ph-formats', 'ph-format', m.placeholder.formats, m.placeholder.default_format);
+  buildOptions('photo-formats', 'photo-format', m.photo.formats, m.photo.default_format);
   $('ph-format-svg')?.setAttribute('aria-describedby', 'svg-hint'); // read out together with the SVG option
   buildCategories();
   fillImageSelect();

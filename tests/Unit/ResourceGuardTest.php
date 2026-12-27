@@ -75,6 +75,22 @@ final class ResourceGuardTest extends TestCase
         });
     }
 
+    /** Cacheable SVG uses the SVG budget. Its hits still work when both budgets are exhausted. */
+    public function testCachedSvgUsesSeparateBudget(): void
+    {
+        $p = $this->pipeline(1, 10);
+        $this->assertSame(200, self::raster($p, 'first'));
+        $this->assertSame(429, self::raster($p, 'second'));
+        $fetch = static fn (int $i): array => $p->fetch(hash('sha256', "svg-$i"), 'svg', static fn (): string => '<svg/>', '10.0.0.1');
+        for ($i = 0; $i < 4; $i++) {
+            $this->assertFalse($fetch($i)['hit']);
+        }
+        $this->assertSame(429, self::outcome(static fn () => $fetch(4)));
+        $hit = $fetch(0);
+        $this->assertTrue($hit['hit']);
+        fclose($hit['handle']);
+    }
+
     public function testBurstIsAvailableAtOnceAndRefillsAtTheRate(): void
     {
         $limiter = new RateLimiter($this->storage, ['burst' => 3, 'perMinute' => 60], null, 4);

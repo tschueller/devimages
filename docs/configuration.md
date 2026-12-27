@@ -71,7 +71,7 @@ They apply when the URL does not say otherwise.
 
 | Setting | Default | Values | Meaning and effect |
 |---|---|---|---|
-| `defaults.placeholder_format` | `'svg'` | `png`, `jpg`, `webp`, `svg` | format of placeholders without a file extension. SVG is not stored on the server ([trade-off](architecture.md#decisions)) |
+| `defaults.placeholder_format` | `'svg'` | `png`, `jpg`, `webp`, `svg` | format of placeholders without a file extension. SVG placeholders are not stored on the server ([trade-off](architecture.md#decisions)) |
 | `defaults.photo_format` | `'jpg'` | `jpg`, `webp`, `png` | format of photos without a file extension |
 | `defaults.placeholder_bg` | `'d1d5db'` | 6 hex digits without `#` | background colour of placeholders |
 | `defaults.jpeg_quality` | `85` | 30–100 | higher = better quality, larger files |
@@ -97,9 +97,11 @@ These limits always apply, even with resource protection switched off. Larger va
 
 Dependencies: if `min_size` is larger than `max_size`, the defaults apply to both. If not even `min_size × min_size` fits into `max_pixels`, the default applies to `max_pixels`.
 
+Avatars accept 16–512 whole pixels within these limits. If no size fits, the generator hides the Avatar tab and the endpoint returns HTTP 400.
+
 ### Cache
 
-Raster images stored on the server; background in [resource protection and cache](resource-protection.md#cache).
+Raster images and SVG avatars stored on the server; background in [resource protection and cache](resource-protection.md#cache).
 
 | Setting | Default | Values | Meaning and effect |
 |---|---|---|---|
@@ -163,6 +165,6 @@ Relative to the project folder or absolute. Normally leave them unchanged.
 |---|---|---|
 | `paths.library` | `'library'` | photo library |
 | `paths.storage` | `'storage'` | runtime data; must be writable |
-| `paths.font` | `'resources/fonts/NotoSans-Bold.ttf'` | font of the placeholders |
+| `paths.font` | `'resources/fonts/NotoSans-Bold.ttf'` | placeholder font. Avatars use their bundled Noto Sans faces |
 
 **With the default paths and `public/` as web root there is nothing to adjust.** Only if you change `paths.library` or `paths.storage` yourself, create those folders outside the web root: the shipped access rules only cover the default locations.

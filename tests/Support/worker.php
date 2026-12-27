@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Child process for the concurrency tests: requests one image through the real pipeline.
-// Usage: php worker.php <storageDir> <startAtMicrotime> <counterFile> [<key name> [<slots>]]
+// Usage: php worker.php <storageDir> <startAtMicrotime> <counterFile> [<key name> [<slots> [<extension>]]]
 require dirname(__DIR__, 2) . '/src/autoload.php';
 
 use Tschueller\DevImages\Cache\FileCache;
@@ -27,7 +27,7 @@ $pipeline = new GenerationPipeline(
 while (microtime(true) < (float) $start) {
     usleep(500);
 }
-$r = $pipeline->fetch(hash('sha256', $name), 'png', static function () use ($counter): string {
+$r = $pipeline->fetch(hash('sha256', $name), $argv[6] ?? 'png', static function () use ($counter): string {
     file_put_contents($counter, 'x', FILE_APPEND | LOCK_EX); // one byte per generation
     usleep(300000); // simulate slow image processing so the other workers really have to wait
     return str_repeat('IMAGE', 1000);

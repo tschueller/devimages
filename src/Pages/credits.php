@@ -37,7 +37,7 @@
 
   <h2>Other components</h2>
   <ul>
-    <li>Placeholder font: <a href="https://github.com/notofonts/noto-fonts">Noto Sans</a>, SIL Open Font License 1.1.</li>
+    <li>Placeholder and avatar fonts (Regular, Medium, SemiBold and Bold): <a href="https://github.com/notofonts/noto-fonts">Noto Sans</a>, SIL Open Font License 1.1.</li>
     <li>DevImages software: MIT License.</li>
   </ul>
 </main>

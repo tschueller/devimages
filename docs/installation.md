@@ -104,7 +104,8 @@ Normal operation needs no maintenance; the cache cleans itself. Back up `config/
 |---|---|
 | Everything except the start page returns 404 | `.htaccess` or `mod_rewrite` is not active |
 | 500 or 503 `service_unavailable` | read the log (for `internal_error` with the reference shown), check write permission for `storage/` |
-| Raster or WebP images are missing | `gd` without FreeType or WebP: run the diagnostics |
+| Avatar font check fails | Check all four Noto Sans files under `resources/fonts/` against the release package |
+| Raster images or their lettering are missing | `gd` without FreeType or WebP: run the diagnostics |
 | 429 or 503 `busy` | [Resource protection](resource-protection.md#adjusting-the-values) |
 | Your own photo is missing | `php bin/devimg library:check` or the diagnostics |
 | No TLS certificate can be issued | `.htaccess` blocks `/.well-known/`; issue the certificate at your provider |

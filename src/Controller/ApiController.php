@@ -7,6 +7,7 @@ use Tschueller\DevImages\Config\Config;
 use Tschueller\DevImages\Http\ApiException;
 use Tschueller\DevImages\Http\Request;
 use Tschueller\DevImages\Http\Response;
+use Tschueller\DevImages\Image\AvatarSpec;
 use Tschueller\DevImages\Library\PhotoLibrary;
 
 /** JSON endpoints: GET /api/meta, GET /api/photos */
@@ -53,6 +54,23 @@ final class ApiController
                 'default_format' => $c->get('defaults.placeholder_format'),
                 'default_bg' => $c->get('defaults.placeholder_bg'),
                 'default_fg' => 'auto',
+            ],
+            'avatar' => AvatarSpec::limits($c) + [
+                'path' => '/avatar/{size}[.{format}]',
+                'step' => 1,
+                'formats' => AvatarSpec::FORMATS,
+                'default_format' => AvatarSpec::FORMATS[0],
+                'shapes' => AvatarSpec::SHAPES,
+                'default_shape' => AvatarSpec::SHAPES[0],
+                'default_bg' => 'auto',
+                'default_fg' => 'auto',
+                'weights' => AvatarSpec::WEIGHTS,
+                'default_weight' => AvatarSpec::DEFAULT_WEIGHT,
+                'default_fontsize' => AvatarSpec::DEFAULT_FONT_SIZE,
+                'min_fontsize' => AvatarSpec::MIN_FONT_SIZE,
+                'max_fontsize' => AvatarSpec::MAX_FONT_SIZE,
+                'max_initials' => 2,
+                'max_seed_length' => 100,
             ],
             'photo' => [
                 'path' => '/photo/{width}x{height}[.{format}]',

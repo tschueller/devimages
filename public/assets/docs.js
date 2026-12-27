@@ -40,7 +40,13 @@ async function init() {
 
   const first = photos[0]?.id || 'ID_FROM_API';
   const cat = meta.categories[0]?.slug || 'nature';
+  const side = Math.max(meta.avatar.min_size, Math.min(96, meta.avatar.max_size));
   const sets = {
+    avatar: side > meta.avatar.max_size ? [] : [
+      [`/avatar/${side}.svg?initials=TS`, 'Initials in a circle'],
+      [`/avatar/${side}.png?initials=TS&shape=rounded&weight=700&fontsize=50&seed=team-7`, 'Rounded, bold initials at 50%'],
+      [`/avatar/${side}.webp?shape=square&bg=1e293b&fg=fff`, 'Guest icon with custom colours'],
+    ],
     quick: [
       ['/placeholder/600x400', 'Default placeholder'],
       ['/placeholder/400x300.png?bg=3b82f6&text=Hello%20world', 'Coloured with text'],

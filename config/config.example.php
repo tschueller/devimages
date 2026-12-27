@@ -19,7 +19,7 @@ return [
         // 'base_url'    => 'https://images.example.com',      // example: address shown in /llms.txt
     ],
 
-    'cache' => [ // generated raster images on disk; lower both limits on small hosting quotas
+    'cache' => [ // raster images and SVG avatars on disk; lower both limits on small hosting quotas
         // 'max_size_mb' => 2048,
         // 'max_files'   => 10000,
 

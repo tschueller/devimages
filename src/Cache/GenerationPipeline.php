@@ -25,7 +25,7 @@ final class GenerationPipeline
 
     /**
      * @param Storage                 $storage     Runtime directories (locks/).
-     * @param FileCache|null          $cache       Disk cache for raster images; null = no server cache.
+     * @param FileCache|null          $cache       Disk cache for raster images and SVG avatars; null = no server cache.
      * @param Pruner|null             $pruner      Keeps the cache bounded; null without cache.
      * @param RateLimiter|null        $rateLimiter Token buckets; null = no rate limit.
      * @param ConcurrencyLimiter|null $slots       Bounds parallel generations; null = unbounded.
@@ -63,7 +63,9 @@ final class GenerationPipeline
             return ['hit' => true, 'size' => $hit['size'], 'bytes' => null, 'handle' => $hit['handle']];
         }
 
-        $this->cleanUpBuckets(false);
+        // SVG avatars use the disk cache but still draw from the SVG budget.
+        $svg = $ext === 'svg';
+        $this->cleanUpBuckets($svg);
         $deadline = microtime(true) + $this->lockWaitMs / 1000;
         $keyLock = null;
         $slot = null;
@@ -81,9 +83,9 @@ final class GenerationPipeline
                 }
             }
 
-            $this->enforceRateLimit($clientIp, false, false);
+            $this->enforceRateLimit($clientIp, $svg, false);
             $slot = $this->acquireSlot($deadline);
-            $this->enforceRateLimit($clientIp, false, true);
+            $this->enforceRateLimit($clientIp, $svg, true);
 
             $bytes = $generate();
             $this->cache?->store($key, $ext, $bytes); // null when nothing was stored: still served below
@@ -96,7 +98,7 @@ final class GenerationPipeline
     }
 
     /**
-     * Protects generation that is not stored on disk (SVG): its own rate-limit budgets and a generation slot, so
+     * Protects generation that is not stored on disk (SVG placeholders): its own rate-limit budgets and a generation slot, so
      * parallel CPU use stays bounded as well. The SVG budgets are separate from the raster ones on purpose: exhausting
      * the raster budget must not disable the cheap SVG path, and SVG traffic must not starve raster generation.
      *
