@@ -85,7 +85,7 @@ sequenceDiagram
 
 Avatar requests use the shared image pipeline. A fixed palette maps a hash of the seed or uppercase initials to a background colour. The cache key uses the resolved colours so equivalent seeds can share an entry.
 
-Initials use the selected bundled Noto Sans face in every format. GD draws them for PNG and WebP. For SVG, `GlyphOutlines` reads the letter shapes from the same TTF file and writes them as a path, so the viewer needs no font. The letters are not kerned, because GD does not do that either. Accepted letters that Noto Sans lacks stay SVG text in the viewer’s font.
+Initials use the selected bundled Noto Sans face in every format. `GlyphOutlines` reads the letter shapes from its TTF file. Their exact box sets size and centring in all formats, because the text box of GD differs between builds. GD draws the initials for PNG and WebP. SVG contains the shapes as a path, so the viewer needs no font. The letters are not kerned, because GD does not do that either. Accepted letters that Noto Sans lacks stay SVG text in the viewer’s font.
 
 `GlyphOutlines` supports only what the bundled files use. `GlyphOutlinesTest` compares it with FreeType and fails if a replaced font needs more. The selected typography and font fingerprint enter the cache key for initials.
 

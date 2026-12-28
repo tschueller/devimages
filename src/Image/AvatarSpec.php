@@ -10,7 +10,7 @@ use Tschueller\DevImages\Http\Request;
 /** Normalised avatar parameters shared by both renderers and the server cache. */
 final readonly class AvatarSpec
 {
-    private const RENDER_VERSION = 3;
+    private const RENDER_VERSION = 4;
     public const WEIGHTS = [400 => 'Regular', 500 => 'Medium', 600 => 'SemiBold', 700 => 'Bold'];
     public const DEFAULT_WEIGHT = 600;
     public const DEFAULT_FONT_SIZE = 44;

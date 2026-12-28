@@ -109,8 +109,7 @@ final class AvatarTest extends TestCase
                     }
                 }
                 $this->assertNotEmpty($xs, "$initials $format");
-                // Allow the side bearings that some GD builds include in the measured width.
-                $this->assertEqualsWithDelta(63, min($xs) + max($xs), 6, "$initials $format");
+                $this->assertEqualsWithDelta(63, min($xs) + max($xs), 2, "$initials $format");
             }
         }
         $this->assertSame(self::$server->request('/avatar/64?initials=a7')['body'], self::$server->request('/avatar/64?initials=A7')['body']);
@@ -179,6 +178,27 @@ final class AvatarTest extends TestCase
                         $this->assertEqualsWithDelta($size - 1, min($coords) + max($coords), max(2, $size * 0.07), $url);
                     }
                 }
+            }
+        }
+    }
+
+    /** Large raster initials are centred to the pixel, also if GD's text box includes the space after the last letter. */
+    public function testRasterInitialsAreCentred(): void
+    {
+        foreach (['TS', 'ÖM', 'J', '42'] as $initials) {
+            foreach ([400, 700] as $weight) {
+                $url = "/avatar/512.png?shape=square&bg=000&fg=fff&weight=$weight&initials=" . rawurlencode($initials);
+                $img = imagecreatefromstring(self::$server->request($url)['body']);
+                // Reduce the image to black and white. Cropping keeps the marked corner, so the size tells the opposite edges.
+                imagefilter($img, IMG_FILTER_CONTRAST, -1000);
+                imagesetpixel($img, 0, 0, 0xffffff);
+                $toBottomRight = imagecropauto($img, IMG_CROP_BLACK);
+                imagesetpixel($img, 0, 0, 0);
+                imagesetpixel($img, 511, 511, 0xffffff);
+                $toTopLeft = imagecropauto($img, IMG_CROP_BLACK);
+                // Distance of the ink's middle from the middle of the image.
+                $this->assertEqualsWithDelta(0, (imagesx($toBottomRight) - imagesx($toTopLeft)) / 2, 1.5, "$initials $weight horizontally");
+                $this->assertEqualsWithDelta(0, (imagesy($toBottomRight) - imagesy($toTopLeft)) / 2, 1.5, "$initials $weight vertically");
             }
         }
     }

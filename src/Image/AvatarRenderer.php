@@ -30,7 +30,30 @@ final class AvatarRenderer
     }
 
     /**
-     * Measure the initials with GD at a fixed size to avoid rounding errors for very small avatars.
+     * Read the shape of the initials from the bundled font.
+     * @param AvatarSpec $spec Non-empty initials.
+     * @return array{path: string, box: array{int, int, int, int}, unitsPerEm: int}|null Null if the font lacks a letter.
+     */
+    private function outline(AvatarSpec $spec): ?array
+    {
+        return (new GlyphOutlines($this->layout->fontFile()))->outline($spec->initials);
+    }
+
+    /**
+     * Place the initials by their exact shape. GD's text box is no substitute: depending on the build, it includes
+     * the space after the last letter, which would move the initials to the left.
+     * @param AvatarSpec $spec    Requested font size.
+     * @param array      $outline Result of outline().
+     * @return array{size: float, left: float, baseline: float} Fractions of the side.
+     */
+    private function outlinePosition(AvatarSpec $spec, array $outline): array
+    {
+        $unit = 100 / $outline['unitsPerEm'];
+        return $this->position($spec, ...array_map(fn (int $edge): float => $edge * $unit, $outline['box']));
+    }
+
+    /**
+     * Measure initials that the font does not cover with GD, at a fixed size to avoid rounding errors for very small avatars.
      * @param AvatarSpec $spec Non-empty initials and requested font size.
      * @return array{size: float, left: float, baseline: float} Fractions of the side.
      */
@@ -97,12 +120,11 @@ final class AvatarRenderer
      */
     private function svgOutline(AvatarSpec $spec): ?string
     {
-        $outline = (new GlyphOutlines($this->layout->fontFile()))->outline($spec->initials);
+        $outline = $this->outline($spec);
         if ($outline === null) {
             return null;
         }
-        $unit = 100 / $outline['unitsPerEm'];
-        $p = $this->position($spec, ...array_map(fn (int $edge): float => $edge * $unit, $outline['box']));
+        $p = $this->outlinePosition($spec, $outline);
         return '<path transform="translate(' . round(100 * $p['left'], 3) . ' ' . round(100 * $p['baseline'], 3) . ')'
             . ' scale(' . round(100 * $p['size'] / $outline['unitsPerEm'], 6) . ')" d="' . $outline['path'] . '"/>';
     }
@@ -143,7 +165,8 @@ final class AvatarRenderer
             $height = (int) round($n * 0.22);
             $this->roundedRect($img, (int) round($n * 0.24), (int) round($n * 0.55), (int) round($n * 0.52), $height, $height / 2, $fg);
         } else {
-            $p = $this->measuredPosition($spec);
+            $outline = $this->outline($spec);
+            $p = $outline === null ? $this->measuredPosition($spec) : $this->outlinePosition($spec, $outline);
             if (imagettftext($img, $p['size'] * $n * 0.75, 0, (int) round($n * $p['left']), (int) round($n * $p['baseline']),
                 $fg, $this->layout->fontFile(), $spec->initials) === false) {
                 throw new \RuntimeException('Cannot draw avatar initials');
