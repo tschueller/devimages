@@ -16,7 +16,7 @@ final class GlyphOutlinesTest extends TestCase
         return ['Regular' => ['Regular'], 'Medium' => ['Medium'], 'SemiBold' => ['SemiBold'], 'Bold' => ['Bold']];
     }
 
-    /** Every accepted letter has the FreeType box, or no outline if the font lacks it. */
+    /** Every accepted letter covers the area that GD draws, or has no outline if the font lacks it. */
     #[DataProvider('faces')]
     public function testLettersMatchFreeType(string $face): void
     {
@@ -32,7 +32,7 @@ final class GlyphOutlinesTest extends TestCase
             }
             $covered++;
             $this->assertMatchesRegularExpression('/^(?:M-?[\d.]+ -?[\d.]+(?:l-?[\d.]+ -?[\d.]+|q-?[\d.]+ -?[\d.]+ -?[\d.]+ -?[\d.]+)+z)+$/D', $outline['path'], "$face $letter");
-            $this->assertSameBox(self::freeTypeBox($file, $letter), $outline['box'], "$face $letter");
+            $this->assertDrawnBox($outline['box'], $file, $letter);
         }
         // 1216 with PHP 8.4. The exact number depends on the Unicode version of PHP.
         $this->assertGreaterThan(1200, $covered);
@@ -45,7 +45,7 @@ final class GlyphOutlinesTest extends TestCase
         $file = self::font($face);
         $font = new GlyphOutlines($file);
         foreach (['TS', 'WW', 'ÖM', 'AV', 'LT', 'ΓΑ', 'ЖЩ'] as $pair) {
-            $this->assertSameBox(self::freeTypeBox($file, $pair), $font->outline($pair)['box'], "$face $pair");
+            $this->assertDrawnBox($font->outline($pair)['box'], $file, $pair);
         }
     }
 
@@ -96,11 +96,32 @@ final class GlyphOutlinesTest extends TestCase
         new GlyphOutlines(self::font('Missing'));
     }
 
-    /** Compares two boxes. Other FreeType builds may round differently, so allow two of 1000 units. */
-    private function assertSameBox(array $expected, array $actual, string $message): void
+    /**
+     * Draws the text with GD at 250 px per em, so that one pixel is four font units, and compares the inked area.
+     * imagettfbbox() is no reference: depending on the GD build, its right edge is the advance width, not the ink.
+     * @param array{int, int, int, int} $box Left, top, right, bottom of the outline in font units.
+     */
+    private function assertDrawnBox(array $box, string $file, string $text): void
     {
-        foreach ($expected as $i => $edge) {
-            $this->assertEqualsWithDelta($edge, $actual[$i], 2, $message);
+        // Search only the expected area plus a margin. Ink beyond it would touch the border and fail as well.
+        $margin = 10;
+        [$x, $y] = [$margin - (int) floor($box[0] / 4), $margin - (int) floor($box[1] / 4)];
+        [$width, $height] = [$x + (int) ceil($box[2] / 4) + $margin, $y + (int) ceil($box[3] / 4) + $margin];
+        $img = imagecreatetruecolor($width, $height);
+        imagettftext($img, 187.5, 0, $x, $y, -0xffffff, $file, $text); // negative: no antialiasing
+        // Cropping always keeps the marked corner, so the new size tells the distance to the opposite edges.
+        imagesetpixel($img, 0, 0, 0xffffff);
+        $toBottomRight = imagecropauto($img, IMG_CROP_BLACK);
+        imagesetpixel($img, 0, 0, 0);
+        imagesetpixel($img, $width - 1, $height - 1, 0xffffff);
+        $toTopLeft = imagecropauto($img, IMG_CROP_BLACK);
+        $drawn = [
+            $width - imagesx($toTopLeft) - $x, $height - imagesy($toTopLeft) - $y,
+            imagesx($toBottomRight) - $x, imagesy($toBottomRight) - $y,
+        ];
+        foreach ($drawn as $i => $edge) {
+            // Two pixels for hinting and rounding; the kerning of AV would be larger.
+            $this->assertEqualsWithDelta(4 * $edge, $box[$i], 8, basename($file) . " $text, edge $i");
         }
     }
 
@@ -121,16 +142,6 @@ final class GlyphOutlinesTest extends TestCase
             }
         }
         return array_map(strval(...), array_keys($letters));
-    }
-
-    /**
-     * Measures with GD at 1000 px per em, so that one pixel is one font unit.
-     * @return array{int, int, int, int} Left, top, right, bottom.
-     */
-    private static function freeTypeBox(string $file, string $text): array
-    {
-        $box = imagettfbbox(750, 0, $file, $text);
-        return [$box[0], $box[7], $box[2], $box[1]];
     }
 
     /**
