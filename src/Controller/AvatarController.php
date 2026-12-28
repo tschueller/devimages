@@ -36,8 +36,8 @@ final class AvatarController
         $face = AvatarSpec::WEIGHTS[$spec->weight];
         $layout = new TextLayout($this->config->root() . "/resources/fonts/NotoSans-$face.ttf");
         $renderer = new AvatarRenderer($this->config, $layout);
-        // SVG falls back to estimated metrics if FreeType is missing.
-        $metrics = function_exists('imagettfbbox') ? $layout->fingerprint() : 'estimated';
+        // SVG contains outlines from the font file. Letters it lacks use estimated metrics if FreeType is missing.
+        $metrics = $layout->fingerprint() . (function_exists('imagettfbbox') ? '' : '|estimated');
         $key = $spec->cacheKey(Formats::settingsFingerprint($this->config, $spec->format) . '|' . $metrics);
         return $this->responder->respond($req, $key, $spec->format, fn () => $renderer->render($spec));
     }

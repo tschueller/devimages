@@ -85,7 +85,9 @@ sequenceDiagram
 
 Avatar requests use the shared image pipeline. A fixed palette maps a hash of the seed or uppercase initials to a background colour. The cache key uses the resolved colours so equivalent seeds can share an entry.
 
-GD measures initials with the selected bundled Noto Sans font and uses it to render PNG and WebP. SVG requests the same weight from the viewer’s fonts. The selected typography and font fingerprint enter the cache key for initials.
+Initials use the selected bundled Noto Sans face in every format. GD draws them for PNG and WebP. For SVG, `GlyphOutlines` reads the letter shapes from the same TTF file and writes them as a path, so the viewer needs no font. The letters are not kerned, because GD does not do that either. Accepted letters that Noto Sans lacks stay SVG text in the viewer’s font.
+
+`GlyphOutlines` supports only what the bundled files use. `GlyphOutlinesTest` compares it with FreeType and fails if a replaced font needs more. The selected typography and font fingerprint enter the cache key for initials.
 
 ### Photo selection
 
@@ -113,6 +115,7 @@ flowchart TD
 | Random photo through a redirect | every result can be repeated, the cache stays small |
 | Photos and placeholders in steps of 10, avatars in whole pixels | exact icon sizes such as 32 and 48 px without rounding |
 | Cache SVG avatars alongside raster images | repeated profile pictures can be served across visitors without using the generation budget |
+| Read SVG avatar outlines from the TTF files on request | no copy of the font data to maintain; usually takes less than a millisecond, once per cached image |
 | Placeholders default to SVG | very cheap; in return no server cache and the viewer's font |
 | Photos default to JPEG | faster to generate than WebP, readable everywhere |
 

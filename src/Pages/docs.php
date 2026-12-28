@@ -113,8 +113,8 @@
         <thead><tr><th scope="col">Part</th><th scope="col">Meaning</th><th scope="col">Default</th></tr></thead>
         <tbody>
           <tr><td><code>size</code></td><td>One whole number from 16 to 512 pixels, e.g. <code>32</code> or <code>48</code>. The square must fit the <a href="#sizes">size and pixel limits</a>.</td><td>required</td></tr>
-          <tr><td><code>format</code></td><td><code>svg</code>, <code>png</code> or <code>webp</code>. SVG uses the viewer’s fonts and may substitute weights. Use PNG or WebP for consistent lettering.</td><td><code data-meta="avatar.default_format">svg</code></td></tr>
-          <tr><td><code>initials</code></td><td>One or two Latin, Greek or Cyrillic letters, displayed in uppercase. Encode UTF-8 letters such as <code>Ö</code> as <code>%C3%96</code>. Omit or leave empty for a person icon.</td><td>person icon</td></tr>
+          <tr><td><code>format</code></td><td><code>svg</code>, <code>png</code> or <code>webp</code>. Initials look the same in all three, whatever fonts the viewer has.</td><td><code data-meta="avatar.default_format">svg</code></td></tr>
+          <tr><td><code>initials</code></td><td>One or two Latin, Greek or Cyrillic letters, displayed in uppercase. Encode UTF-8 letters such as <code>Ö</code> as <code>%C3%96</code>. Omit or leave empty for a person icon. Noto Sans lacks a few rare letters, such as fullwidth <code>Ａ</code>: SVG shows them in the viewer’s font, PNG and WebP as an empty box.</td><td>person icon</td></tr>
           <tr><td><code>shape</code></td><td><code>circle</code>, <code>rounded</code> (corner radius 20% of the side) or <code>square</code>. Pixels outside the shape are transparent.</td><td><code data-meta="avatar.default_shape">circle</code></td></tr>
           <tr><td><code>weight</code></td><td>Noto Sans <code>400</code> Regular, <code>500</code> Medium, <code>600</code> SemiBold or <code>700</code> Bold. Applies to initials only.</td><td><code>600</code></td></tr>
           <tr><td><code>fontsize</code></td><td>Whole percentage of the side, 20–70 without a percent sign. Initials shrink to fit. Has no effect on the guest icon.</td><td><code>44</code></td></tr>
@@ -134,7 +134,7 @@
       <ol>
         <li>Pin one image: list the ids with <code>GET /api/photos</code> and use <code>?id=…</code>.</li>
         <li>Or derive images from a stable name: <code>?seed=product-card-1&amp;category=food</code>.</li>
-        <li>Placeholders and avatars are reproducible: the same URL gives the same image. SVG can look slightly different on other devices because of their fonts; use <code>.png</code> where that matters.</li>
+        <li>Placeholders and avatars are reproducible: the same URL gives the same image. Text in SVG placeholders can look slightly different on other devices because of their fonts; use <code>.png</code> where that matters.</li>
       </ol>
       <div class="callout"><p>Tip: open the <a href="/">generator</a>, choose <em>Random</em>, and press <em>Pin this image</em> to turn a random result into a fixed <code>id</code> URL.</p></div>
     </section>

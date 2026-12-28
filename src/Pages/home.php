@@ -212,7 +212,6 @@
         <fieldset>
           <legend>Format</legend>
           <div class="seg" id="avatar-formats"></div>
-          <p class="hint" id="avatar-svg-hint">SVG uses the viewer’s fonts and may substitute another weight. Choose PNG or WebP for consistent lettering.</p>
         </fieldset>
       </div>
     </section>

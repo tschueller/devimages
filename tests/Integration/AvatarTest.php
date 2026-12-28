@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Tschueller\DevImages\Tests\Integration;
 
 use PHPUnit\Framework\TestCase;
+use Tschueller\DevImages\Image\GlyphOutlines;
 use Tschueller\DevImages\Tests\Support\ServerHarness;
 
 /** Exercises avatar URLs, rendered pixels and cache behaviour over real HTTP. */
@@ -44,7 +45,9 @@ final class AvatarTest extends TestCase
         $this->assertSame($r['body'], self::$server->request('/avatar/31?initials=')['body']);
         foreach (['öa' => 'ÖA', 'ωя' => 'ΩЯ', 'ß' => 'ẞ'] as $text => $upper) {
             $svg = self::$server->request('/avatar/31?initials=' . rawurlencode($text))['body'];
-            $this->assertStringContainsString('>' . $upper . '</text>', $svg);
+            $this->assertStringContainsString('aria-label="' . $upper . '"', $svg);
+            $this->assertSame($svg, self::$server->request('/avatar/31?initials=' . rawurlencode($upper))['body']);
+            self::outline($svg);
         }
     }
 
@@ -62,17 +65,18 @@ final class AvatarTest extends TestCase
             $url = "/avatar/96.$format?initials=TS";
             $default = self::$server->request($url);
             $this->assertSame($default['headers']['etag'], self::$server->request($url . '&weight=600&fontsize=44')['headers']['etag']);
-            $images = $tags = [];
+            $images = $tags = $paths = [];
             foreach ([400, 500, 600, 700] as $weight) {
                 $r = self::$server->request($url . "&weight=$weight");
                 $this->assertSame(200, $r['status']);
                 $images[] = $r['body'];
                 $tags[] = $r['headers']['etag'];
                 if ($format === 'svg') {
-                    $this->assertStringContainsString('font-weight="' . $weight . '"', $r['body']);
-                    $this->assertStringContainsString('font-size="44"', $r['body']);
+                    ['scale' => $scale, 'path' => $paths[]] = self::outline($r['body']);
+                    $this->assertEqualsWithDelta(0.044, $scale, 0.000001); // 44% of the side, 1000 units per em
                 }
             }
+            $this->assertCount($format === 'svg' ? 4 : 0, array_unique($paths));
             $this->assertCount(4, array_unique($images));
             $this->assertCount(4, array_unique($tags));
             $small = self::$server->request($url . '&fontsize=30');
@@ -87,8 +91,7 @@ final class AvatarTest extends TestCase
         $url = '/avatar/49.svg?initials=ts&seed=team-7';
         $first = self::$server->request($url);
         $this->assertSame('MISS', $first['headers']['x-devimg-cache']);
-        $this->assertStringContainsString('font-weight="600"', $first['body']);
-        $this->assertStringContainsString('font-family="Noto Sans, Segoe UI, Roboto, Helvetica, Arial, sans-serif"', $first['body']);
+        self::outline($first['body']);
         $this->assertStringContainsString('sandbox', $first['headers']['content-security-policy']);
         preg_match('/fill="#([a-f0-9]{6})"/', $first['body'], $match);
         $same = self::$server->request('/avatar/49?initials=TS&bg=' . $match[1] . '&seed=ignored');
@@ -176,15 +179,55 @@ final class AvatarTest extends TestCase
         }
     }
 
-    /** SVG lettering remains available even if FreeType cannot measure it. */
+    /** SVG initials do not depend on FreeType: the outlines are the same without it. */
     public function testSvgWithoutFreeType(): void
     {
         $server = new ServerHarness([], false, ['disable_functions=imagettfbbox,imagettftext']);
         $server->start();
         try {
-            $this->assertStringContainsString('>WW</text>', $server->request('/avatar/32?initials=WW')['body']);
+            $url = '/avatar/32?initials=WW';
+            $this->assertSame(self::$server->request($url)['body'], $server->request($url)['body']);
+            $this->assertStringContainsString('>Ａ</text>', $server->request('/avatar/32?initials=' . rawurlencode('Ａ'))['body']);
         } finally {
             $server->stop();
         }
+    }
+
+    /** The viewer's fonts are used only if the bundled font lacks one of the letters. */
+    public function testMissingLettersStayText(): void
+    {
+        foreach (['Ａ', 'TＡ'] as $initials) {
+            $svg = self::$server->request('/avatar/64?weight=500&initials=' . rawurlencode($initials))['body'];
+            $this->assertStringContainsString('>' . $initials . '</text>', $svg);
+            $this->assertStringContainsString('font-weight="500"', $svg);
+            $this->assertStringNotContainsString('<path', $svg);
+        }
+    }
+
+    /** Outlines are centred and stay inside the circle, also for wide pairs, high accents and the largest type. */
+    public function testOutlinesFitTheCircle(): void
+    {
+        $font = new GlyphOutlines(dirname(__DIR__, 2) . '/resources/fonts/NotoSans-Bold.ttf');
+        foreach (['TS', 'WW', 'ÖM', 'ΓΑ', 'ЖЩ', 'I', 'Ǻ', 'ẶỆ', 'ꙖѾ'] as $initials) {
+            [$left, $top, $right, $bottom] = $font->outline($initials)['box'];
+            foreach ([20, 44, 70] as $fontSize) {
+                $svg = self::$server->request("/avatar/64?weight=700&fontsize=$fontSize&initials=" . rawurlencode($initials))['body'];
+                ['x' => $x, 'y' => $y, 'scale' => $scale] = self::outline($svg);
+                $this->assertEqualsWithDelta(50, $x + $scale * ($left + $right) / 2, 0.01, "$initials $fontSize");
+                $this->assertEqualsWithDelta(50, $y + $scale * ($top + $bottom) / 2, 0.01, "$initials $fontSize");
+                $this->assertLessThan(50, hypot($right - $left, $bottom - $top) * $scale / 2, "$initials $fontSize");
+            }
+        }
+    }
+
+    /**
+     * Checks that the initials are one path without any reference to a font and returns its placement.
+     * @return array{x: float, y: float, scale: float, path: string}
+     */
+    private static function outline(string $svg): array
+    {
+        self::assertDoesNotMatchRegularExpression('/<text|<style|font|href|url\(/i', $svg);
+        self::assertSame(1, preg_match('~<path transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)" d="(M[^"]+z)"/>~', $svg, $m), $svg);
+        return ['x' => (float) $m[1], 'y' => (float) $m[2], 'scale' => (float) $m[3], 'path' => $m[4]];
     }
 }
