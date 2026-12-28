@@ -8,6 +8,8 @@ All notable changes to DevImages are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.2.0] – 2026-12-28
+
 ### Added
 
 - Generate avatars by URL or in the browser with one or two letters or digits, or a guest icon, three shapes, configurable typography and custom or seeded colours. SVG, PNG and WebP avatars share the bounded server cache. SVG avatars contain the initials as outlines, so they look the same without Noto Sans on the viewer's device.
