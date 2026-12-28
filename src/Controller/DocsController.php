@@ -94,7 +94,7 @@ final class DocsController
 
         - size: one integer from 16 to 512 pixels within $min-$max, size squared at most $maxPx.
         - format: svg, png or webp; svg without an extension. All three show the same lettering and support transparent corners.
-        - initials: one or two Latin, Greek or Cyrillic letters, displayed in uppercase. Percent-encode UTF-8. Missing or empty draws a person icon. Rare letters that Noto Sans lacks (e.g. fullwidth Latin) use the viewer's font in SVG and show an empty box in PNG and WebP.
+        - initials: one or two characters: Latin, Greek or Cyrillic letters, displayed in uppercase, and digits 0-9 (e.g. TS, A7, 42). Percent-encode UTF-8. Missing or empty draws a person icon. Rare letters that Noto Sans lacks (e.g. fullwidth Latin) use the viewer's font in SVG and show an empty box in PNG and WebP.
         - shape: circle (default), rounded (20% corner radius) or square
         - weight: 400 Regular, 500 Medium, 600 SemiBold (default), 700 Bold of Noto Sans.
         - fontsize: integer percentage of the side, 20-70 without the percent sign (default 44). Wide initials shrink to fit. Both font options apply to initials only.

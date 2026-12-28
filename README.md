@@ -9,7 +9,7 @@ An address in `<img src>`, CSS or Markdown is all it takes. The service needs no
 ## Features
 
 - **Placeholders** as SVG, PNG, JPEG or WebP with your own size, colour and label; the text colour adapts to the background.
-- **Avatars** with one or two initials or a guest icon. Choose a circle, rounded square or square in SVG, PNG or WebP.
+- **Avatars** with one or two letters or digits, or a guest icon. Choose a circle, rounded square or square in SVG, PNG or WebP.
 - **Sample photos** (CC0 or public domain) in six categories: random, reproducible or specific, cropped to fit.
 - **Your own photos** can be added without changing any code.
 - **Generator** in the browser, documentation at `/docs/` and a text reference for coding agents at `/llms.txt`.
