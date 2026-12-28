@@ -1,4 +1,4 @@
-<?php /** Documentation of the URL interface (/docs/). $notice and $footerLinks come from PageController. */ ?>
+<?php /** Documentation of the URL interface (/docs/). $notice, $footerLinks and $version come from PageController. */ ?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -210,7 +210,7 @@ or ?seed=... so that screenshots and tests stay reproducible.</code></pre>
     </section>
   </main>
 </div>
-<footer class="site-footer"><div class="container">DevImages &ndash; <a href="/">Generator</a> &middot; <a href="/credits/">Credits</a><?= $footerLinks ?></div></footer>
+<footer class="site-footer"><div class="container">DevImages &ndash; <a href="/">Generator</a> &middot; <a href="/credits/">Credits</a><?= $footerLinks ?> &middot; Version <?= $version ?></div></footer>
 <script type="module" src="/assets/docs.js"></script>
 </body>
 </html>

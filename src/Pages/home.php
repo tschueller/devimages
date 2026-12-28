@@ -1,4 +1,4 @@
-<?php /** Start page: the generator. $notice and $footerLinks come from PageController. */ ?>
+<?php /** Start page: the generator. $notice, $footerLinks and $version come from PageController. */ ?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -242,7 +242,7 @@
 
 <footer class="site-footer">
   <div class="container">
-    DevImages &ndash; open source image service. Every photo has its own license; see <a href="/credits/">credits</a><?= $footerLinks ?>
+    DevImages &ndash; open source image service. Every photo has its own license; see <a href="/credits/">credits</a><?= $footerLinks ?> &middot; Version <?= $version ?>
   </div>
 </footer>
 <script type="module" src="/assets/app.js"></script>

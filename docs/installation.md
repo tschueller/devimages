@@ -45,7 +45,7 @@ The service writes only to `storage/` (usually permissions 755 or 775).
 ## Verify
 
 1. The start page shows an image preview.
-2. `https://<host>/api/meta` reports the installed version in `version`.
+2. The footer of the start page shows the installed version. `https://<host>/api/meta` reports it in `version`.
 3. These addresses answer with **403 or 404**, never with content:
 
 ```

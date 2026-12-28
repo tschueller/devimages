@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Tschueller\DevImages\Tests\Integration;
 
+use Tschueller\DevImages\Controller\ApiController;
 use Tschueller\DevImages\Tests\Support\ServerHarness;
 use Tschueller\DevImages\Tests\Support\TestEnv;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -116,6 +117,10 @@ final class ConfigDrivenTest extends TestCase
             $this->assertSame(['no-cache', 'no-referrer', 'nosniff'], [$without['headers']['cache-control'], $without['headers']['referrer-policy'], $without['headers']['x-content-type-options']], $path);
 
             $body = $configured->request($path)['body'];
+            foreach ([$without['body'], $body] as $html) {
+                $footer = strstr($html, '<footer');
+                $this->assertStringContainsString('</a> &middot; Version ' . ApiController::VERSION, (string) $footer, "$path shows the installed version");
+            }
             $this->assertStringContainsString('<p>Private &lt;b&gt;&quot;test&quot;&lt;/b&gt; instance. <a href="https://example.com/disclaimer">Learn more</a></p>', $body, $path);
             $this->assertStringContainsString(' &middot; <a href="https://example.com/legal?a=1&amp;b=2">Legal notice</a> &middot; <a href="/privacy.html">Privacy policy</a> &middot; <a href="https://example.com/disclaimer">Disclaimer</a>', $body, $path);
         }

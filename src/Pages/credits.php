@@ -1,4 +1,4 @@
-<?php /** Sources and licenses of the photos (/credits/). $notice and $footerLinks come from PageController. */ ?>
+<?php /** Sources and licenses of the photos (/credits/). $notice, $footerLinks and $version come from PageController. */ ?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -41,7 +41,7 @@
     <li>DevImages software: MIT License.</li>
   </ul>
 </main>
-<footer class="site-footer"><div class="container">DevImages &ndash; <a href="/">Generator</a> &middot; <a href="/docs/">Docs</a><?= $footerLinks ?></div></footer>
+<footer class="site-footer"><div class="container">DevImages &ndash; <a href="/">Generator</a> &middot; <a href="/docs/">Docs</a><?= $footerLinks ?> &middot; Version <?= $version ?></div></footer>
 <script type="module" src="/assets/credits.js"></script>
 </body>
 </html>

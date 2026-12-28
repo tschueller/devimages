@@ -8,7 +8,7 @@ use Tschueller\DevImages\Config\Config;
 use Tschueller\DevImages\Http\Request;
 use Tschueller\DevImages\Http\Response;
 
-/** GET /, /docs/ and /credits/: the templates in src/Pages with the optional footer links and disclaimer. */
+/** GET /, /docs/ and /credits/: the templates in src/Pages with the optional footer links and disclaimer, and the installed version. */
 final class PageController
 {
     private const HEADERS = [
@@ -34,8 +34,9 @@ final class PageController
         if ($page !== 'home' && !isset($args[1])) {
             return Response::redirect("/$page/", 301);
         }
-        // Both variables are used by the template.
+        // These variables are used by the template.
         $footerLinks = $this->footerLinks();
+        $version = self::escape(ApiController::VERSION);
         $notice = $this->notice();
         ob_start();
         include dirname(__DIR__) . "/Pages/$page.php"; // $page comes from the route's fixed list
