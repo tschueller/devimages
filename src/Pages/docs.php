@@ -108,13 +108,13 @@
     <section id="avatar" aria-labelledby="avatar-h">
       <h2 id="avatar-h">Avatars</h2>
       <pre tabindex="0"><code>/avatar/{size}[.{format}]?initials=&amp;shape=&amp;weight=&amp;fontsize=&amp;seed=&amp;bg=&amp;fg=</code></pre>
-      <p>Use <code>/avatar/64?initials=TS</code> for a profile picture or <code>/avatar/64</code> for a guest. Supply just the letters you want to show. URLs can appear in access logs, so keep names and private identifiers out of them.</p>
+      <p>Use <code>/avatar/64?initials=TS</code> for a profile picture or <code>/avatar/64</code> for a guest. Supply just the characters you want to show. URLs can appear in access logs, so keep names and private identifiers out of them.</p>
       <div class="table-wrap" tabindex="0"><table>
         <thead><tr><th scope="col">Part</th><th scope="col">Meaning</th><th scope="col">Default</th></tr></thead>
         <tbody>
           <tr><td><code>size</code></td><td>One whole number from 16 to 512 pixels, e.g. <code>32</code> or <code>48</code>. The square must fit the <a href="#sizes">size and pixel limits</a>.</td><td>required</td></tr>
           <tr><td><code>format</code></td><td><code>svg</code>, <code>png</code> or <code>webp</code>. Initials look the same in all three, whatever fonts the viewer has.</td><td><code data-meta="avatar.default_format">svg</code></td></tr>
-          <tr><td><code>initials</code></td><td>One or two Latin, Greek or Cyrillic letters, displayed in uppercase. Encode UTF-8 letters such as <code>Ö</code> as <code>%C3%96</code>. Omit or leave empty for a person icon. Noto Sans lacks a few rare letters, such as fullwidth <code>Ａ</code>: SVG shows them in the viewer’s font, PNG and WebP as an empty box.</td><td>person icon</td></tr>
+          <tr><td><code>initials</code></td><td>One or two characters: Latin, Greek or Cyrillic letters, displayed in uppercase, and digits <code>0</code>–<code>9</code>, for example <code>A7</code> or <code>42</code>. Encode UTF-8 letters such as <code>Ö</code> as <code>%C3%96</code>. Omit or leave empty for a person icon. Noto Sans lacks a few rare letters, such as fullwidth <code>Ａ</code>: SVG shows them in the viewer’s font, PNG and WebP as an empty box.</td><td>person icon</td></tr>
           <tr><td><code>shape</code></td><td><code>circle</code>, <code>rounded</code> (corner radius 20% of the side) or <code>square</code>. Pixels outside the shape are transparent.</td><td><code data-meta="avatar.default_shape">circle</code></td></tr>
           <tr><td><code>weight</code></td><td>Noto Sans <code>400</code> Regular, <code>500</code> Medium, <code>600</code> SemiBold or <code>700</code> Bold. Applies to initials only.</td><td><code>600</code></td></tr>
           <tr><td><code>fontsize</code></td><td>Whole percentage of the side, 20–70 without a percent sign. Initials shrink to fit. Has no effect on the guest icon.</td><td><code>44</code></td></tr>

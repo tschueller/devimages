@@ -85,6 +85,37 @@ final class AvatarTest extends TestCase
         }
     }
 
+    /** Digits work like letters, alone or mixed. "0" must not be mistaken for an empty value. */
+    public function testDigits(): void
+    {
+        $guest = self::$server->request('/avatar/64.png?bg=000')['body'];
+        foreach (['0', '7', 'A7', '7A', '42', '00', 'Я1'] as $initials) {
+            $query = '?bg=000&fg=fff&shape=square&initials=' . rawurlencode($initials);
+            $svg = self::$server->request('/avatar/64.svg' . $query);
+            $this->assertSame(200, $svg['status'], $initials);
+            $this->assertStringContainsString('aria-label="' . $initials . '"', $svg['body']);
+            self::outline($svg['body']);
+            foreach (['png', 'webp'] as $format) {
+                $r = self::$server->request("/avatar/64.$format$query");
+                $this->assertSame(200, $r['status'], "$initials $format");
+                $this->assertNotSame($guest, $r['body']);
+                $img = imagecreatefromstring($r['body']);
+                $xs = [];
+                for ($y = 0; $y < 64; $y++) {
+                    for ($x = 0; $x < 64; $x++) {
+                        if ((imagecolorat($img, $x, $y) & 255) > 100) {
+                            $xs[] = $x;
+                        }
+                    }
+                }
+                $this->assertNotEmpty($xs, "$initials $format");
+                // Allow the side bearings that some GD builds include in the measured width.
+                $this->assertEqualsWithDelta(63, min($xs) + max($xs), 6, "$initials $format");
+            }
+        }
+        $this->assertSame(self::$server->request('/avatar/64?initials=a7')['body'], self::$server->request('/avatar/64?initials=A7')['body']);
+    }
+
     /** Different raw parameters may resolve to exactly the same image. */
     public function testColoursAndHttpCache(): void
     {
@@ -173,7 +204,7 @@ final class AvatarTest extends TestCase
     /** Reject invalid inputs instead of silently truncating or rounding them. */
     public function testBadParameters(): void
     {
-        foreach (['15', '513', '64?weight=450', '64?weight=bold', '64?fontsize=19', '64?fontsize=71', '64?fontsize=4.5', '9', '64x64', '2001', '64.jpg', '64?shape=star', '64?initials=ABC', '64?initials=1', '64?initials=%FF',
+        foreach (['15', '513', '64?weight=450', '64?weight=bold', '64?fontsize=19', '64?fontsize=71', '64?fontsize=4.5', '9', '64x64', '2001', '64.jpg', '64?shape=star', '64?initials=ABC', '64?initials=123', '64?initials=A12', '64?initials=%2B3', '64?initials=-1', '64?initials=A%20', '64?initials=%D9%A3', '64?initials=%C2%BD', '64?initials=%FF',
             '64?initials=%3C', '64?initials[]=a', '64?seed=', '64?seed=' . str_repeat('x', 101), '64?bg=z', '64?fg=xy'] as $bad) {
             $this->assertSame(400, self::$server->request('/avatar/' . $bad)['status'], $bad);
         }

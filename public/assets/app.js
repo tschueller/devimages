@@ -174,8 +174,8 @@ function avatarPath() {
   const valid = /^\d{1,5}$/.test(size.value) && size.validity.valid;
   showError($('avatar-size-error'), size, valid ? '' : 'Use a whole number from ' + size.min + ' to ' + size.max + '.');
   const initials = $('initials').value;
-  const letters = /^(?:(?=\p{L})[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]){0,2}$/u.test(initials);
-  showError($('initials-error'), $('initials'), letters ? '' : 'Use one or two Latin, Greek or Cyrillic letters.');
+  const letters = /^(?:[0-9]|(?=\p{L})[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]){0,2}$/u.test(initials);
+  showError($('initials-error'), $('initials'), letters ? '' : 'Use one or two Latin, Greek or Cyrillic letters or digits 0–9.');
   const q = [];
   if (initials) q.push('initials=' + encodeURIComponent(initials));
   const shape = radioValue('avatar-shape');

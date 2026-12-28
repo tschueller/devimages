@@ -16,7 +16,7 @@ final class GlyphOutlinesTest extends TestCase
         return ['Regular' => ['Regular'], 'Medium' => ['Medium'], 'SemiBold' => ['SemiBold'], 'Bold' => ['Bold']];
     }
 
-    /** Every accepted letter covers the area that GD draws, or has no outline if the font lacks it. */
+    /** Every accepted letter and digit covers the area that GD draws, or has no outline if the font lacks it. */
     #[DataProvider('faces')]
     public function testLettersMatchFreeType(string $face): void
     {
@@ -44,7 +44,7 @@ final class GlyphOutlinesTest extends TestCase
     {
         $file = self::font($face);
         $font = new GlyphOutlines($file);
-        foreach (['TS', 'WW', 'ÖM', 'AV', 'LT', 'ΓΑ', 'ЖЩ'] as $pair) {
+        foreach (['TS', 'WW', 'ÖM', 'AV', 'LT', 'ΓΑ', 'ЖЩ', 'A7', '42', '11'] as $pair) {
             $this->assertDrawnBox($font->outline($pair)['box'], $file, $pair);
         }
     }
@@ -131,10 +131,10 @@ final class GlyphOutlinesTest extends TestCase
         return dirname(__DIR__, 2) . "/resources/fonts/NotoSans-$face.ttf";
     }
 
-    /** @return list<string> Letters after the validation and uppercase conversion in AvatarSpec. */
+    /** @return list<string> Letters and digits after the validation and uppercase conversion in AvatarSpec. */
     private static function acceptedLetters(): array
     {
-        $letters = [];
+        $letters = array_fill_keys(range('0', '9'), true);
         for ($code = 0x41; $code < 0x20000; $code++) {
             $letter = $code >= 0xD800 && $code < 0xE000 ? '' : mb_chr($code, 'UTF-8');
             if (preg_match('/^(?=\p{L})[\p{Latin}\p{Greek}\p{Cyrillic}]$/uD', $letter)) {

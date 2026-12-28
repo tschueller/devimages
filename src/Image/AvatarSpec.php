@@ -28,7 +28,7 @@ final readonly class AvatarSpec
      * @param int    $size     Square side in pixels.
      * @param string $format   Canonical output format.
      * @param string $shape    Background shape.
-     * @param string $initials Uppercase letters or empty for the person symbol.
+     * @param string $initials Uppercase letters and digits, or empty for the person symbol.
      * @param int    $weight   Noto Sans font weight.
      * @param int    $fontSize Requested type size as a percentage of the side.
      * @param Color  $bg       Resolved background.
@@ -82,8 +82,8 @@ final readonly class AvatarSpec
             throw new ApiException(400, 'invalid_shape', 'Use circle, rounded or square.');
         }
         $letters = $request->param('initials') ?? '';
-        if (!preg_match('/^(?:(?=\p{L})[\p{Latin}\p{Greek}\p{Cyrillic}]){0,2}$/uD', $letters)) {
-            throw new ApiException(400, 'invalid_initials', 'Use one or two Latin, Greek or Cyrillic letters, or leave initials empty.');
+        if (!preg_match('/^(?:[0-9]|(?=\p{L})[\p{Latin}\p{Greek}\p{Cyrillic}]){0,2}$/uD', $letters)) {
+            throw new ApiException(400, 'invalid_initials', 'Use one or two Latin, Greek or Cyrillic letters or digits 0-9, or leave initials empty.');
         }
         // Simple uppercase avoids expanding a single letter into several characters.
         $letters = mb_convert_case(str_replace('ß', 'ẞ', $letters), MB_CASE_UPPER_SIMPLE, 'UTF-8');

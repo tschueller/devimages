@@ -471,6 +471,14 @@ group('avatar');
   await page.locator('#initials').fill('ABC');
   check('invalid initials block copying', await page.locator('#initials-error').isVisible() && await page.locator('#copy').isDisabled());
   check('avatar inputs stay aligned with an initials error', await inputsAligned());
+  await page.locator('#initials').fill('+3');
+  check('other characters than letters and digits are blocked', await page.locator('#initials-error').isVisible() && await page.locator('#copy').isDisabled());
+  for (const text of ['0', '42', 'A7']) {
+    await page.locator('#initials').fill(text);
+    await settle(page);
+    check(`digits accepted: ${text}`, await page.locator('#initials-error').isHidden() && await page.locator('#avatar-type').isVisible() && (await urlValue(page)).includes('initials=' + text)
+      && await page.locator('#preview').evaluate((img) => img.naturalWidth > 0));
+  }
   await page.locator('#initials').fill('Ö');
   await page.locator('label[for="avatar-shape-rounded"]').click();
   await page.locator('label[for="avatar-format-png"]').click();

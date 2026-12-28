@@ -157,7 +157,7 @@
             <p class="error-text" id="initials-error" hidden></p>
           </div>
         </div>
-        <p class="hint field" id="initials-hint">One or two letters, shown in uppercase. Leave empty for a person icon.</p>
+        <p class="hint field" id="initials-hint">One or two letters or digits, shown in uppercase. Leave empty for a person icon.</p>
 
         <fieldset>
           <legend>Shape</legend>
