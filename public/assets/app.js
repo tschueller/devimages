@@ -208,7 +208,6 @@ function avatarPath() {
     if (!auto) q.push(key + '=' + hex);
   }
   const format = radioValue('avatar-format');
-  $('avatar-svg-hint').hidden = format !== 'svg';
   if (!valid || !letters || !fontOk || !seedOk || !coloursOk) return null;
   return '/avatar/' + size.value + '.' + format + (q.length ? '?' + q.join('&') : '');
 }

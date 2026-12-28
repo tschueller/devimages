@@ -93,10 +93,10 @@ final class DocsController
         GET $base/avatar/{size}[.{format}]?initials=&shape=&weight=&fontsize=&seed=&bg=&fg=
 
         - size: one integer from 16 to 512 pixels within $min-$max, size squared at most $maxPx.
-        - format: svg (default, viewer's fonts), png or webp (consistent lettering). All three support transparent corners.
-        - initials: one or two Latin, Greek or Cyrillic letters, displayed in uppercase. Percent-encode UTF-8. Missing or empty draws a person icon.
+        - format: svg, png or webp; svg without an extension. All three show the same lettering and support transparent corners.
+        - initials: one or two Latin, Greek or Cyrillic letters, displayed in uppercase. Percent-encode UTF-8. Missing or empty draws a person icon. Rare letters that Noto Sans lacks (e.g. fullwidth Latin) use the viewer's font in SVG and show an empty box in PNG and WebP.
         - shape: circle (default), rounded (20% corner radius) or square
-        - weight: 400 Regular, 500 Medium, 600 SemiBold (default), 700 Bold. PNG and WebP use Noto Sans. SVG viewers may substitute weights.
+        - weight: 400 Regular, 500 Medium, 600 SemiBold (default), 700 Bold of Noto Sans.
         - fontsize: integer percentage of the side, 20-70 without the percent sign (default 44). Wide initials shrink to fit. Both font options apply to initials only.
         - seed: optional, 1-100 printable characters. Picks a repeatable background instead of the initials. Different seeds can pick the same colour.
         - bg: 3 or 6 hex digits without '#'. Overrides seed and initials. Otherwise use the seed or uppercase initials to pick one of 16 colours, or grey if neither is given.

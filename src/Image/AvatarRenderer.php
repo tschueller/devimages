@@ -13,7 +13,7 @@ final class AvatarRenderer
 
     /**
      * @param Config     $config Encoder settings.
-     * @param TextLayout $layout Selected Noto Sans face for measurement and raster output.
+     * @param TextLayout $layout Selected Noto Sans face for measurement, SVG outlines and raster output.
      */
     public function __construct(private Config $config, private TextLayout $layout)
     {
@@ -30,33 +30,41 @@ final class AvatarRenderer
     }
 
     /**
-     * Fit the ink box inside a circle with room for font substitutions in SVG.
-     * Measure at a fixed size to avoid rounding errors for very small avatars.
+     * Measure the initials with GD at a fixed size to avoid rounding errors for very small avatars.
      * @param AvatarSpec $spec Non-empty initials and requested font size.
      * @return array{size: float, left: float, baseline: float} Fractions of the side.
      */
-    private function position(AvatarSpec $spec): array
+    private function measuredPosition(AvatarSpec $spec): array
     {
-        $text = $spec->initials;
-        $target = $spec->fontSize / 100;
-        // SVG still works on hosts without FreeType. Allow for two wide letters.
-        if (!function_exists('imagettfbbox')) {
-            $size = min($target, mb_strlen($text) === 1 ? 0.60 : 0.36);
-            return ['size' => $size, 'left' => 0.0, 'baseline' => 0.5 + 0.35 * $size];
-        }
-        $box = imagettfbbox(75, 0, $this->layout->fontFile(), $text);
+        $box = imagettfbbox(75, 0, $this->layout->fontFile(), $spec->initials);
         if ($box === false) {
             throw new \RuntimeException('Cannot measure avatar initials');
         }
+        return $this->position($spec, $box[0], $box[7], $box[2], $box[1]);
+    }
+
+    /**
+     * Fit the ink box inside a circle and centre it. The box is given in hundredths of the type size,
+     * relative to the start of the baseline and with y pointing down.
+     * @param AvatarSpec $spec   Requested font size.
+     * @param float      $left   Left edge of the ink.
+     * @param float      $top    Top edge of the ink.
+     * @param float      $right  Right edge of the ink.
+     * @param float      $bottom Bottom edge of the ink.
+     * @return array{size: float, left: float, baseline: float} Fractions of the side.
+     */
+    private function position(AvatarSpec $spec, float $left, float $top, float $right, float $bottom): array
+    {
+        $target = $spec->fontSize / 100;
         // At 44% keep the comparison's 65% width cap. Larger requests may use
         // a little more room, with the ink box still inside the circle.
         $width = min(0.74, 0.65 + max(0, $target - 0.44));
         $height = min(0.54, max(0.44, $target));
-        $scale = min($width / max(1, $box[2] - $box[0]), $height / max(1, $box[1] - $box[7]), $target / 100);
+        $scale = min($width / max(1, $right - $left), $height / max(1, $bottom - $top), $target / 100);
         return [
             'size' => 100 * $scale,
-            'left' => 0.5 - ($box[0] + $box[2]) * $scale / 2,
-            'baseline' => 0.5 - ($box[1] + $box[7]) * $scale / 2,
+            'left' => 0.5 - ($left + $right) * $scale / 2,
+            'baseline' => 0.5 - ($bottom + $top) * $scale / 2,
         ];
     }
 
@@ -77,11 +85,44 @@ final class AvatarRenderer
         if ($text === '') {
             $svg .= '<circle cx="50" cy="35" r="14"/><rect x="24" y="55" width="52" height="22" rx="11"/>';
         } else {
-            $p = $this->position($spec);
-            $svg .= '<text x="50" y="' . round(100 * $p['baseline'], 3) . '" text-anchor="middle" font-weight="' . $spec->weight . '"'
-                . ' font-family="Noto Sans, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="' . round(100 * $p['size'], 3) . '">' . $text . '</text>';
+            $svg .= $this->svgOutline($spec) ?? $this->svgText($spec, $text);
         }
         return $svg . '</g></svg>' . "\n";
+    }
+
+    /**
+     * Draw the initials as a path from the bundled font, so the viewer needs no font. Works without FreeType.
+     * @param AvatarSpec $spec Non-empty initials and typography.
+     * @return string|null Path element, or null if the font lacks a letter.
+     */
+    private function svgOutline(AvatarSpec $spec): ?string
+    {
+        $outline = (new GlyphOutlines($this->layout->fontFile()))->outline($spec->initials);
+        if ($outline === null) {
+            return null;
+        }
+        $unit = 100 / $outline['unitsPerEm'];
+        $p = $this->position($spec, ...array_map(fn (int $edge): float => $edge * $unit, $outline['box']));
+        return '<path transform="translate(' . round(100 * $p['left'], 3) . ' ' . round(100 * $p['baseline'], 3) . ')'
+            . ' scale(' . round(100 * $p['size'] / $outline['unitsPerEm'], 6) . ')" d="' . $outline['path'] . '"/>';
+    }
+
+    /**
+     * Fall back to the viewer's fonts for the few accepted letters that Noto Sans lacks.
+     * @param AvatarSpec $spec Non-empty initials and typography.
+     * @param string     $text Initials escaped for XML.
+     */
+    private function svgText(AvatarSpec $spec, string $text): string
+    {
+        if (function_exists('imagettfbbox')) {
+            $p = $this->measuredPosition($spec);
+        } else {
+            // Without FreeType allow for two wide letters.
+            $size = min($spec->fontSize / 100, mb_strlen($spec->initials) === 1 ? 0.60 : 0.36);
+            $p = ['size' => $size, 'baseline' => 0.5 + 0.35 * $size];
+        }
+        return '<text x="50" y="' . round(100 * $p['baseline'], 3) . '" text-anchor="middle" font-weight="' . $spec->weight . '"'
+            . ' font-family="Noto Sans, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="' . round(100 * $p['size'], 3) . '">' . $text . '</text>';
     }
 
     /**
@@ -102,7 +143,7 @@ final class AvatarRenderer
             $height = (int) round($n * 0.22);
             $this->roundedRect($img, (int) round($n * 0.24), (int) round($n * 0.55), (int) round($n * 0.52), $height, $height / 2, $fg);
         } else {
-            $p = $this->position($spec);
+            $p = $this->measuredPosition($spec);
             if (imagettftext($img, $p['size'] * $n * 0.75, 0, (int) round($n * $p['left']), (int) round($n * $p['baseline']),
                 $fg, $this->layout->fontFile(), $spec->initials) === false) {
                 throw new \RuntimeException('Cannot draw avatar initials');

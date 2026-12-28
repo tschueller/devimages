@@ -181,7 +181,7 @@ final class PackagerTest extends TestCase
 
         try {
             foreach ([$lf, $crlf] as $root) {
-                $this->assertSame(['TS'], AppProbe::request($root, '/avatar/32?initials=ts')['lines'], $root);
+                $this->assertSame(1, AppProbe::request($root, '/avatar/32?initials=ts')['paths'], $root); // initials as an outline
                 $svg = AppProbe::request($root, '/placeholder/600x400.svg?text=ONE%0ATWO');
                 $this->assertSame(['ONE', 'TWO'], $svg['lines'], $root);
                 $this->assertSame(['ONE', 'TWO'], AppProbe::request($root, '/placeholder/600x400.svg?text=ONE%5CnTWO')['lines'], $root);

@@ -30,6 +30,7 @@ if (str_starts_with($out['type'], 'image/svg')) {
     preg_match_all('/<text [^>]*y="([\d.]+)"[^>]*>([^<]*)<\/text>/', (string) $body, $m);
     $out['lines'] = $m[2];
     $out['baselines'] = array_map('floatval', $m[1]);
+    $out['paths'] = substr_count((string) $body, '<path ');
 } elseif (str_starts_with($out['type'], 'image/')) {
     // Number of separate horizontal bands of text pixels (rows that differ from the background colour).
     $img = imagecreatefromstring((string) $body);

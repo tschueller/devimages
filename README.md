@@ -32,7 +32,7 @@ GET /photo/1200x630.webp?id=earthrise
 <img src="https://<your-instance>/placeholder/400x300.png?text=Product" width="400" height="300" alt="">
 ```
 
-Avatar sizes range from 16 to 512 pixels within the server limits. Use PNG or WebP for consistent lettering across devices because SVG uses the viewer’s fonts.
+Avatar sizes range from 16 to 512 pixels within the server limits. Initials look the same in SVG, PNG and WebP, whatever fonts the viewer’s device has. A few rare letters are an exception, see `/docs/`.
 
 For photos, the same `seed` or `id` returns the same image; without either, the photo is random. Photo and placeholder widths and heights are multiples of 10 (by default 10 to 2000 pixels, at most 4 million pixels). The `/docs/` page of every instance lists all parameters and error messages.
 
